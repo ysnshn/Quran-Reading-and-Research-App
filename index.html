@@ -126,7 +126,7 @@
         }
 
         /* ==========================================================================
-           3. RESPONSIVE HEADER TOOLBAR (Never clips on Full Desktop, Tablet, Mobile)
+           3. RESPONSIVE HEADER TOOLBAR
            ========================================================================== */
         .app-header {
             flex: none;
@@ -179,35 +179,6 @@
             gap: 0.28rem;
             min-width: 0;
             width: 100%;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 0.45rem;
-            flex-shrink: 0;
-        }
-
-        .header-menu-stack {
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            justify-content: center;
-            gap: 0.28rem;
-            margin-left: auto;
-            flex: 1 1 auto;
-            min-width: 0;
-        }
-
-        .header-line-top,
-        .header-line-bottom {
-            display: flex;
-            flex-wrap: nowrap;
-            align-items: center;
-            justify-content: flex-end;
-            gap: 0.28rem;
-            min-width: 0;
-            max-width: 100%;
         }
 
         .brand-logo {
@@ -422,7 +393,7 @@
             align-items: center;
             gap: 0.28rem;
             margin-left: auto;
-            flex: 0 1 auto;
+            flex: 1 1 auto;
             justify-content: flex-end;
             min-width: 0;
             position: relative;
@@ -439,26 +410,6 @@
             flex-shrink: 0;
             position: relative;
             z-index: 37;
-        }
-
-        .toolbar-right {
-            display: flex;
-            flex-wrap: nowrap;
-            align-items: center;
-            gap: 0.28rem;
-            margin-left: auto;
-            flex: 1 1 auto;
-            justify-content: flex-end;
-            min-width: 0;
-        }
-
-        .segmented-group {
-            display: inline-flex;
-            background-color: var(--bg-surface-alt);
-            border: 1px solid var(--border-color);
-            border-radius: 7px;
-            padding: 1.5px;
-            flex-shrink: 0;
         }
 
         .segmented-btn {
@@ -526,6 +477,35 @@
         .nav-history-bar {
             grid-column: 2;
             justify-self: center;
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            background-color: rgba(0, 0, 0, 0.22);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 0.3rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.76rem;
+        }
+
+        .nav-history-bar.hidden {
+            display: flex;
+        }
+
+        .nav-hist-btn {
+            background-color: #ffffff;
+            color: var(--accent-hover);
+            border: none;
+            border-radius: 999px;
+            padding: 0.2rem 0.6rem;
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.15s;
+        }
+
+        .nav-hist-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
         }
 
         .bismillah-header {
@@ -805,39 +785,6 @@
             color: var(--text-muted);
             font-style: italic;
             padding: 0.5rem 0;
-        }
-
-        .nav-history-bar {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.45rem;
-            background-color: rgba(0, 0, 0, 0.22);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-            padding: 0.3rem 0.65rem;
-            border-radius: 999px;
-            font-size: 0.76rem;
-        }
-
-        .nav-history-bar.hidden {
-            display: flex;
-        }
-
-        .nav-hist-btn {
-            background-color: #ffffff;
-            color: var(--accent-hover);
-            border: none;
-            border-radius: 999px;
-            padding: 0.2rem 0.6rem;
-            font-size: 0.74rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: opacity 0.15s;
-        }
-
-        .nav-hist-btn:disabled {
-            opacity: 0.45;
-            cursor: not-allowed;
         }
 
         .toast-banner {
@@ -1569,7 +1516,7 @@
 
             <!-- Right: Two-Line Menu Stack -->
             <div class="header-menu-stack">
-                <!-- Line 1: Surah Filter, Ayah Filter, Extended Search, Translation Select, Edit Modal -->
+                <!-- Line 1: Surah Filter, Ayah Filter, Extended Search, Toggle -->
                 <div class="header-line-top">
                     <div class="filter-bar">
                         <select id="surahSelect" class="control-select surah-select" aria-label="Surah Selector"></select>
@@ -2434,6 +2381,9 @@
                     ? [`./${langFile}`, "./quran-data.json"]
                     : [configuredUrl, `./${langFile}`, "./quran-data.json"]);
 
+            const targetSurahId = this.state.surahId;
+            const targetVerseNum = this.state.activeVerseNum;
+
             for (const targetUrl of candidateUrls) {
                 try {
                     const sep = targetUrl.includes("?") ? "&" : "?";
@@ -2447,7 +2397,10 @@
                         this.populateSurahDropdowns();
                         this.populateAll114CatalogSelect();
                         this.syncTranslationDropdown();
+                        this.state.surahId = this.getSurah(targetSurahId) ? targetSurahId : this.db.surahs[0].id;
+                        this.state.activeVerseNum = targetVerseNum || 1;
                         this.renderSurah();
+                        this.focusVerse(this.state.surahId, this.state.activeVerseNum, { recordHistory: false, smooth: false });
                         this.refreshJsonPreview();
                         this.dom.uiPwaStatus.textContent = this.state.lang === "tr"
                             ? `Git JSON Aktif: ${targetUrl.replace("./", "")} (${this.db.surahs.length} Sure)`
@@ -2468,88 +2421,125 @@
 
         normalizeDbSurahNames() {
             if (!this.db || !Array.isArray(this.db.surahs)) return;
-            this.db.surahs.forEach(surah => {
-                const entry = ALL_114_SURAHS_CATALOG.find(item => item[0] === surah.id);
+            for (const s of this.db.surahs) {
+                const entry = ALL_114_SURAHS_CATALOG.find(item => item[0] === s.id);
                 if (entry) {
-                    surah.name = entry[1];
-                    surah.nameTr = entry[2];
+                    s.name = entry[1];
+                    s.nameTr = entry[2];
+                    if (!s.arabicName) s.arabicName = entry[3];
+                    if (!s.versesCount) s.versesCount = entry[4];
+                    if (!s.revelationTypeTr) s.revelationTypeTr = entry[5];
+                    if (!s.revelationTypeEn) s.revelationTypeEn = entry[6];
                 }
-            });
+            }
         }
 
-        loadCustomOverridesFromStorage() {
-            try {
-                const raw = localStorage.getItem(this.getStorageOverrideKey(this.state.lang))
-                    || (this.state.lang === "tr" ? localStorage.getItem("alkitab_custom_overrides") : null);
-                if (!raw) return;
-                const savedDb = JSON.parse(raw);
-                if (savedDb && Array.isArray(savedDb.surahs) && savedDb.surahs.length > 0) {
-                    this.db = savedDb;
-                    this.normalizeDbSurahNames();
+        getSurahDisplayName(surah, lang = this.state.lang) {
+            if (!surah) return "";
+            const entry = ALL_114_SURAHS_CATALOG.find(item => item[0] === surah.id);
+            if (lang === "en") {
+                return (entry && entry[1]) || surah.name || surah.nameTr || "";
+            }
+            return (entry && entry[2]) || surah.nameTr || surah.name || "";
+        }
+
+        getMaxVerseCountForSurah(surahId) {
+            const surah = this.getSurah(surahId);
+            const catalogEntry = ALL_114_SURAHS_CATALOG.find(item => item[0] === surahId);
+            const maxFromVerses = surah && Array.isArray(surah.verses) && surah.verses.length > 0
+                ? Math.max(...surah.verses.map(v => parseInt(v.number, 10) || 1))
+                : 1;
+            return Math.max(
+                parseInt(surah && surah.versesCount, 10) || 0,
+                parseInt(catalogEntry && catalogEntry[4], 10) || 0,
+                maxFromVerses,
+                1
+            );
+        }
+
+        syncVerseInputBoundsAndValue(surahId = this.state.surahId, verseNum = this.state.activeVerseNum) {
+            const maxVerses = this.getMaxVerseCountForSurah(surahId);
+            const clamped = Math.min(Math.max(parseInt(verseNum, 10) || 1, 1), maxVerses);
+
+            if (this.dom.ayahInput) {
+                this.dom.ayahInput.min = "1";
+                this.dom.ayahInput.max = String(maxVerses);
+                this.dom.ayahInput.value = String(clamped);
+            }
+            if (this.dom.ayahMaxHint) {
+                this.dom.ayahMaxHint.textContent = `/${maxVerses}`;
+            }
+            if (this.dom.studioVerseInput) {
+                this.dom.studioVerseInput.min = "1";
+                this.dom.studioVerseInput.max = String(maxVerses);
+                if (parseInt(this.dom.studioSurahSelect.value, 10) === surahId) {
+                    this.dom.studioVerseInput.value = String(clamped);
                 }
-            } catch (e) {
-                console.warn("Storage read skipped:", e);
             }
+            return clamped;
         }
 
-        saveDbToStorage() {
-            try {
-                localStorage.setItem(this.getStorageOverrideKey(this.state.lang), JSON.stringify(this.db));
-            } catch (e) {
-                console.warn("Storage write skipped:", e);
-            }
-        }
+        populateSurahDropdowns() {
+            const options = this.db.surahs.map(s => {
+                const labelName = this.getSurahDisplayName(s, this.state.lang);
+                return {
+                    value: String(s.id),
+                    text: `${s.id}. ${labelName} (${s.arabicName})`
+                };
+            });
 
-        applyTheme(theme) {
-            this.state.theme = theme;
-            localStorage.setItem("alkitab_theme", theme);
-            document.documentElement.setAttribute("data-theme", theme);
-            document.querySelectorAll("[data-theme-set]").forEach(btn => {
-                btn.classList.toggle("active", btn.getAttribute("data-theme-set") === theme);
+            [this.dom.surahSelect, this.dom.studioSurahSelect].forEach(sel => {
+                if (!sel) return;
+                sel.textContent = "";
+                options.forEach(opt => {
+                    const el = document.createElement("option");
+                    el.value = opt.value;
+                    el.textContent = opt.text;
+                    sel.appendChild(el);
+                });
+                sel.value = String(this.state.surahId);
             });
         }
 
-        applyFontScale(scale) {
-            const clamped = Math.min(150, Math.max(80, scale));
-            this.state.fontScale = clamped;
-            localStorage.setItem("alkitab_font", String(clamped));
-            this.dom.fontSizeDisplay.textContent = `${clamped}%`;
-            this.renderSurah();
-        }
-
-        applyNotesHeightPreset(preset) {
-            this.state.notesHeight = preset;
-            localStorage.setItem("alkitab_notes_h", preset);
-            if (preset !== "full") {
-                document.documentElement.style.setProperty("--section-max-h", preset);
-            }
-            document.querySelectorAll("[data-notes-h]").forEach(btn => {
-                btn.classList.toggle("active", btn.getAttribute("data-notes-h") === preset);
-            });
-            document.querySelectorAll(".section-scroll-box").forEach(box => {
-                box.classList.toggle("section-unbounded", preset === "full");
+        populateAll114CatalogSelect() {
+            if (!this.dom.allSurahCatalogSelect) return;
+            this.dom.allSurahCatalogSelect.textContent = "";
+            ALL_114_SURAHS_CATALOG.forEach(([id, enName, trName, arName, count]) => {
+                const displayName = this.state.lang === "en" ? enName : trName;
+                const opt = document.createElement("option");
+                opt.value = String(id);
+                opt.textContent = `${id}. ${displayName} (${arName}) — ${count}`;
+                this.dom.allSurahCatalogSelect.appendChild(opt);
             });
         }
 
-        async applyLanguage(lang, reloadData = true) {
-            const langChanged = this.state.lang !== lang;
-            const prevSurahId = this.state.surahId;
-            const prevVerseNum = this.state.activeVerseNum;
-            this.state.lang = lang;
-            localStorage.setItem("alkitab_lang", lang);
-            document.documentElement.setAttribute("lang", lang);
+        syncTranslationDropdown() {
+            const meta = this.db.translationsMeta || {};
+            const isEn = this.state.lang === "en";
+            const sulLabel = (meta.suleymaniye && (isEn ? meta.suleymaniye.labelEn : meta.suleymaniye.labelTr))
+                || (isEn ? "Süleymaniye Foundation" : "Süleymaniye Vakfı Meali");
+            const cusLabel = (meta.custom && (isEn ? meta.custom.labelEn : meta.custom.labelTr))
+                || (isEn ? "My Translation & Notes (Custom)" : "Benim Mealim & Notlarım (Özel)");
 
-            const t = this.getTranslations(lang);
+            const updateSel = (sel) => {
+                if (!sel) return;
+                const opts = sel.querySelectorAll("option");
+                if (opts[0]) opts[0].textContent = sulLabel;
+                if (opts[1]) opts[1].textContent = cusLabel;
+                sel.value = this.state.trackId;
+            };
+
+            updateSel(this.dom.translationSelect);
+            updateSel(this.dom.studioTrackSelect);
+        }
+
+        applyLanguage(lang, rerender = true) {
+            this.state.lang = lang === "en" ? "en" : "tr";
+            localStorage.setItem("alkitab_lang", this.state.lang);
+            document.documentElement.lang = this.state.lang;
+
+            const t = this.getTranslations(this.state.lang);
             document.title = t.pageTitle;
-            this.state.remoteJsonUrl = this.getRemoteJsonUrlForLang(lang);
-            if (this.dom.remoteJsonUrlInput) {
-                this.dom.remoteJsonUrlInput.value = this.state.remoteJsonUrl;
-            }
-
-            document.querySelectorAll("[data-lang-set]").forEach(btn => {
-                btn.classList.toggle("active", btn.getAttribute("data-lang-set") === lang);
-            });
-
             document.getElementById("uiSubtitle").textContent = t.subtitle;
             document.getElementById("uiLabelAyah").textContent = t.ayah;
             this.dom.ayahInput.title = t.ayahInputTitle;
@@ -2565,13 +2555,11 @@
             document.getElementById("fontSizeGroup").title = t.fontTitle;
             this.dom.btnFontDec.title = t.fontDecTitle;
             this.dom.btnFontInc.title = t.fontIncTitle;
-
             document.getElementById("notesHeightGroup").title = t.boxTitle;
             document.getElementById("nhCompact").textContent = t.nhS;
             document.getElementById("nhStandard").textContent = t.nhM;
             document.getElementById("nhTall").textContent = t.nhL;
             document.getElementById("nhFull").textContent = t.nhFull;
-
             document.getElementById("langGroup").title = t.langTitle;
             document.getElementById("themeGroup").title = t.themeTitle;
             document.getElementById("btnThemeLight").title = t.themeLight;
@@ -2581,6 +2569,7 @@
             document.getElementById("colHeadArabic").textContent = t.colAr;
             document.getElementById("colHeadTrans").textContent = t.colTr;
             document.getElementById("colHeadNotes").textContent = t.colNote;
+
             document.getElementById("uiFooterSource").textContent = t.footerSrc;
             this.dom.btnOpenGuide.textContent = t.guideLink;
             this.dom.btnOpenPrivacy.textContent = t.privacyLink;
@@ -2610,9 +2599,6 @@
             document.getElementById("uiStudioSecExport").textContent = t.studioSecExport;
             document.getElementById("uiStudioExportBadge").textContent = t.studioExportBadge;
             document.getElementById("uiStudioExportDesc").textContent = t.studioExportDesc;
-            this.dom.btnDownloadJson.textContent = lang === "tr"
-                ? `${this.getDefaultJsonFilename(lang)} İndir`
-                : `Download ${this.getDefaultJsonFilename(lang)}`;
             this.dom.btnCopyJsonExport.textContent = t.btnCopyJson;
             this.dom.btnExportMyNotes.textContent = t.btnExportMyNotes;
             document.getElementById("uiBtnImportMyNotes").textContent = t.btnImportMyNotes;
@@ -2620,7 +2606,7 @@
 
             document.getElementById("uiStudioSecGit").textContent = t.studioSecGit;
             document.getElementById("uiStudioGitBadge").textContent = t.studioGitBadge;
-            document.getElementById("uiStudioGitDesc").textContent = t.studioGitDesc;
+            document.getElementById("uiStudioGitDesc").innerHTML = t.studioGitDesc;
             this.dom.btnResetLocalOverrides.textContent = t.btnSyncGit;
             document.getElementById("uiBtnLoadJsonFile").textContent = t.btnLoadJsonFile;
             this.dom.btnSaveRemoteUrl.textContent = t.btnLinkFetch;
@@ -2629,815 +2615,735 @@
             document.getElementById("uiStudioFooterTip").textContent = t.studioFooterTip;
             this.dom.btnCloseStudioFooter.textContent = t.btnClose;
 
-            if (reloadData && langChanged) {
-                this.state.surahId = prevSurahId;
-                this.state.activeVerseNum = prevVerseNum;
-                this.db = JSON.parse(JSON.stringify(DEFAULT_QURAN_DB));
-                this.loadCustomOverridesFromStorage();
-                this.populateSurahDropdowns();
-                this.populateAll114CatalogSelect();
-                this.syncTranslationDropdown();
-                this.renderSurah();
-                await this.tryLoadExternalJson();
-                this.focusVerse(prevSurahId, prevVerseNum, false);
-            } else {
-                this.populateSurahDropdowns();
-                this.populateAll114CatalogSelect();
-                this.syncTranslationDropdown();
-                this.renderSurah();
-                this.focusVerse(prevSurahId, prevVerseNum, false);
-            }
-        }
-
-        populateSurahDropdowns() {
-            const selects = [this.dom.surahSelect, this.dom.studioSurahSelect];
-            selects.forEach(sel => {
-                if (!sel) return;
-                while (sel.firstChild) sel.removeChild(sel.firstChild);
-                this.db.surahs.forEach(s => {
-                    const opt = document.createElement("option");
-                    opt.value = String(s.id);
-                    const displayName = this.state.lang === "tr" ? (s.nameTr || s.name) : s.name;
-                    opt.textContent = `${s.id}. ${displayName} (${s.arabicName})`;
-                    sel.appendChild(opt);
-                });
+            document.querySelectorAll("#langGroup [data-lang-set]").forEach(btn => {
+                btn.classList.toggle("active", btn.getAttribute("data-lang-set") === this.state.lang);
             });
-            if (!this.db.surahs.some(s => s.id === this.state.surahId) && this.db.surahs.length > 0) {
-                this.state.surahId = this.db.surahs[0].id;
-            }
-            this.dom.surahSelect.value = String(this.state.surahId);
-            this.syncVerseInputBoundsAndValue(this.state.surahId, this.state.activeVerseNum);
-        }
 
-        getMaxVerseCountForSurah(surahId) {
-            const surah = this.db.surahs.find(s => s.id === surahId);
-            if (surah && surah.versesCount) return surah.versesCount;
-            const cat = ALL_114_SURAHS_CATALOG.find(item => item[0] === surahId);
-            return cat ? cat[4] : 286;
-        }
-
-        syncVerseInputBoundsAndValue(surahId, verseNum = 1, updateInputField = true) {
-            const maxVerses = this.getMaxVerseCountForSurah(surahId);
-            const clamped = Math.max(1, Math.min(maxVerses, parseInt(verseNum, 10) || 1));
-            this.state.activeVerseNum = clamped;
-
-            if (this.dom.ayahInput) {
-                this.dom.ayahInput.max = String(maxVerses);
-                if (updateInputField && document.activeElement !== this.dom.ayahInput) {
-                    this.dom.ayahInput.value = String(clamped);
-                }
-            }
-            if (this.dom.ayahMaxHint) {
-                this.dom.ayahMaxHint.textContent = `/${maxVerses}`;
-            }
-            if (this.dom.studioVerseInput) {
-                this.dom.studioVerseInput.max = String(maxVerses);
-                if (document.activeElement !== this.dom.studioVerseInput) {
-                    this.dom.studioVerseInput.value = String(clamped);
-                }
-            }
-        }
-
-        syncActiveVerseSelectors(surahId, verseNum, updateInputField = true) {
-            this.state.surahId = surahId;
-            if (this.dom.surahSelect) {
-                this.dom.surahSelect.value = String(surahId);
-            }
-            this.syncVerseInputBoundsAndValue(surahId, verseNum, updateInputField);
-        }
-
-        populateAll114CatalogSelect() {
-            const sel = this.dom.allSurahCatalogSelect;
-            if (!sel) return;
-            while (sel.firstChild) sel.removeChild(sel.firstChild);
-            ALL_114_SURAHS_CATALOG.forEach(([id, en, tr, ar, count]) => {
-                const existing = this.db.surahs.find(s => s.id === id);
-                const opt = document.createElement("option");
-                opt.value = String(id);
-                const label = this.state.lang === "tr" ? tr : en;
-                let statusTag = "";
-                if (existing) {
-                    statusTag = existing.verses.length >= count
-                        ? (this.state.lang === "tr" ? " ✓ (Tam)" : " ✓ (Full)")
-                        : ` (${existing.verses.length}/${count})`;
-                }
-                opt.textContent = `${id}. ${label} (${ar}) — ${count}${statusTag}`;
-                sel.appendChild(opt);
-            });
-        }
-
-        syncTranslationDropdown() {
-            const sel = this.dom.translationSelect;
-            if (!sel) return;
-            while (sel.firstChild) sel.removeChild(sel.firstChild);
-            const meta = this.db.translationsMeta || DEFAULT_QURAN_DB.translationsMeta;
-            Object.keys(meta).forEach(key => {
-                const item = meta[key];
-                const opt = document.createElement("option");
-                opt.value = key;
-                opt.textContent = this.state.lang === "tr" ? (item.labelTr || key) : (item.labelEn || key);
-                sel.appendChild(opt);
-            });
-            if (!meta[this.state.trackId]) {
-                this.state.trackId = Object.keys(meta)[0] || "suleymaniye";
-            }
-            sel.value = this.state.trackId;
-        }
-
-        scaffoldSurahById(surahId, silent = false) {
-            const meta = ALL_114_SURAHS_CATALOG.find(item => item[0] === surahId);
-            if (!meta) return false;
-
-            const [id, en, tr, ar, count, revTr, revEn] = meta;
-            let targetSurah = this.db.surahs.find(s => s.id === id);
-
-            if (!targetSurah) {
-                targetSurah = {
-                    id,
-                    name: en,
-                    nameTr: tr,
-                    arabicName: ar,
-                    revelationTypeTr: revTr,
-                    revelationTypeEn: revEn,
-                    versesCount: count,
-                    bismillahPre: id !== 1 && id !== 9,
-                    verses: []
-                };
-                this.db.surahs.push(targetSurah);
-                this.db.surahs.sort((a, b) => a.id - b.id);
-            }
-
-            const existingNums = new Set(targetSurah.verses.map(v => v.number));
-            let addedCount = 0;
-            for (let v = 1; v <= count; v++) {
-                if (!existingNums.has(v)) {
-                    targetSurah.verses.push({
-                        number: v,
-                        arabic: "",
-                        tracks: {
-                            suleymaniye: { text: "", notes: {} },
-                            custom: { text: "", notes: {} }
-                        }
-                    });
-                    addedCount++;
-                }
-            }
-            targetSurah.verses.sort((a, b) => a.number - b.number);
-
-            if (!silent) {
-                this.saveDbToStorage();
-                this.populateSurahDropdowns();
-                this.populateAll114CatalogSelect();
-                this.refreshJsonPreview();
-                if (this.state.surahId === id) {
-                    this.renderSurah();
-                }
-                this.showToast(
-                    this.state.lang === "tr"
-                        ? `${id}. ${tr} suresine ${addedCount} ayet şablonu eklendi.`
-                        : `Added ${addedCount} verse templates to ${id}. ${en}.`
-                );
-            }
-            return addedCount > 0;
-        }
-
-        scaffoldAll114Surahs() {
-            let updatedSurahs = 0;
-            for (const [id] of ALL_114_SURAHS_CATALOG) {
-                if (this.scaffoldSurahById(id, true)) {
-                    updatedSurahs++;
-                }
-            }
-            this.saveDbToStorage();
+            this.state.remoteJsonUrl = this.getRemoteJsonUrlForLang(this.state.lang);
+            this.dom.remoteJsonUrlInput.value = this.state.remoteJsonUrl;
             this.populateSurahDropdowns();
             this.populateAll114CatalogSelect();
-            this.refreshJsonPreview();
-            this.renderSurah();
-            this.showToast(
-                this.state.lang === "tr"
-                    ? `114 surenin tamamı şablonlandı (${updatedSurahs} sure güncellendi).`
-                    : `All 114 Surahs scaffolded (${updatedSurahs} updated).`
-            );
+            this.syncTranslationDropdown();
+
+            if (rerender) {
+                const targetSurahId = this.state.surahId;
+                const targetVerseNum = this.state.activeVerseNum;
+                this.renderSurah();
+                this.focusVerse(targetSurahId, targetVerseNum, { recordHistory: false, smooth: false });
+                if (!this.dom.searchModal.classList.contains("hidden")) {
+                    this.runSearch(this.dom.searchInput.value);
+                }
+                if (!this.dom.studioModal.classList.contains("hidden")) {
+                    this.loadVerseIntoStudio();
+                }
+            }
+        }
+
+        loadCustomOverridesFromStorage() {
+            try {
+                const raw = localStorage.getItem(this.getStorageOverrideKey(this.state.lang));
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== "object") return;
+
+                Object.entries(parsed).forEach(([key, payload]) => {
+                    const [sIdStr, vNumStr] = key.split(":");
+                    const sId = parseInt(sIdStr, 10);
+                    const vNum = parseInt(vNumStr, 10);
+                    const verseObj = this.findVerse(sId, vNum);
+                    if (!verseObj) return;
+                    verseObj.tracks = verseObj.tracks || {};
+                    if (payload.custom) {
+                        verseObj.tracks.custom = payload.custom;
+                    } else if (payload.text !== undefined || payload.notes !== undefined) {
+                        verseObj.tracks.custom = {
+                            text: payload.text || "",
+                            notes: payload.notes || {}
+                        };
+                    }
+                    if (payload.suleymaniye) {
+                        verseObj.tracks.suleymaniye = payload.suleymaniye;
+                    }
+                });
+            } catch (e) {
+                // Ignore corrupted local overrides
+            }
+        }
+
+        saveCustomOverridesToStorage() {
+            const overrides = {};
+            this.db.surahs.forEach(surah => {
+                surah.verses.forEach(verse => {
+                    const customTrack = verse.tracks && verse.tracks.custom;
+                    const hasCustomText = customTrack && customTrack.text && customTrack.text.trim().length > 0;
+                    const hasCustomNotes = customTrack && customTrack.notes && Object.keys(customTrack.notes).length > 0;
+                    if (hasCustomText || hasCustomNotes) {
+                        overrides[`${surah.id}:${verse.number}`] = {
+                            custom: {
+                                text: customTrack.text || "",
+                                notes: customTrack.notes || {}
+                            }
+                        };
+                    }
+                });
+            });
+            localStorage.setItem(this.getStorageOverrideKey(this.state.lang), JSON.stringify(overrides));
+        }
+
+        getSurah(surahId) {
+            return this.db.surahs.find(s => s.id === Number(surahId)) || null;
+        }
+
+        findVerse(surahId, verseNum) {
+            const surah = this.getSurah(surahId);
+            if (!surah) return null;
+            return surah.verses.find(v => v.number === Number(verseNum)) || null;
+        }
+
+        getVerseTrackData(verse, trackId = this.state.trackId) {
+            if (!verse || !verse.tracks) return { text: "", notes: {} };
+            if (verse.tracks[trackId]) return verse.tracks[trackId];
+            return verse.tracks.suleymaniye || verse.tracks.custom || { text: "", notes: {} };
+        }
+
+        applyTheme(theme) {
+            const valid = ["light", "sepia", "dark"].includes(theme) ? theme : "light";
+            this.state.theme = valid;
+            document.documentElement.setAttribute("data-theme", valid);
+            localStorage.setItem("alkitab_theme", valid);
+
+            document.querySelectorAll("#themeGroup [data-theme-set]").forEach(btn => {
+                btn.classList.toggle("active", btn.getAttribute("data-theme-set") === valid);
+            });
+        }
+
+        applyFontScale(scale) {
+            const clamped = Math.min(140, Math.max(80, Number(scale) || 100));
+            this.state.fontScale = clamped;
+            localStorage.setItem("alkitab_font", String(clamped));
+            if (this.dom.fontSizeDisplay) {
+                this.dom.fontSizeDisplay.textContent = `${clamped}%`;
+            }
+
+            const ratio = clamped / 100;
+            if (this.dom.versesContainer) {
+                this.dom.versesContainer.style.fontSize = `${ratio}rem`;
+            }
+            document.querySelectorAll(".arabic-text").forEach(el => {
+                el.style.fontSize = `${(1.55 * ratio).toFixed(2)}rem`;
+            });
+            document.querySelectorAll(".translation-body").forEach(el => {
+                el.style.fontSize = `${(0.96 * ratio).toFixed(2)}rem`;
+            });
+            document.querySelectorAll(".note-item").forEach(el => {
+                el.style.fontSize = `${(0.85 * ratio).toFixed(2)}rem`;
+            });
+
+            this.focusVerse(this.state.surahId, this.state.activeVerseNum, {
+                recordHistory: false,
+                smooth: false
+            });
+        }
+
+        applyNotesHeightPreset(preset) {
+            const valid = ["160px", "220px", "380px", "full"].includes(preset) ? preset : "220px";
+            this.state.notesHeight = valid;
+            localStorage.setItem("alkitab_notes_h", valid);
+
+            document.querySelectorAll("#notesHeightGroup [data-notes-h]").forEach(btn => {
+                btn.classList.toggle("active", btn.getAttribute("data-notes-h") === valid);
+            });
+
+            const isFull = valid === "full";
+            document.documentElement.style.setProperty("--section-max-h", isFull ? "none" : valid);
+
+            document.querySelectorAll(".section-scroll-box").forEach(box => {
+                box.style.maxHeight = "";
+                box.classList.toggle("section-unbounded", isFull);
+            });
+
+            this.focusVerse(this.state.surahId, this.state.activeVerseNum, {
+                recordHistory: false,
+                smooth: false
+            });
         }
 
         renderSurah() {
-            const surah = this.db.surahs.find(s => s.id === this.state.surahId) || this.db.surahs[0];
+            const surah = this.getSurah(this.state.surahId) || this.db.surahs[0];
             if (!surah) return;
+            this.state.surahId = surah.id;
 
-            this.syncActiveVerseSelectors(surah.id, this.state.activeVerseNum);
+            const isEn = this.state.lang === "en";
+            const displaySurahName = this.getSurahDisplayName(surah, this.state.lang);
+            const revType = isEn ? surah.revelationTypeEn : surah.revelationTypeTr;
+            const activeTrackLabel = this.dom.translationSelect.options[this.dom.translationSelect.selectedIndex]?.text || this.state.trackId;
 
-            const displayName = this.state.lang === "tr" ? (surah.nameTr || surah.name) : surah.name;
-            const revType = this.state.lang === "tr" ? surah.revelationTypeTr : surah.revelationTypeEn;
-            const meta = (this.db.translationsMeta && this.db.translationsMeta[this.state.trackId]) || {};
-            const trackLabel = this.state.lang === "tr" ? (meta.labelTr || this.state.trackId) : (meta.labelEn || this.state.trackId);
+            this.dom.currentSurahTitle.textContent = `${surah.id}. ${displaySurahName} (${surah.arabicName})`;
+            this.dom.currentSurahSub.textContent = isEn
+                ? `${revType} • ${surah.versesCount} Verses • Active: ${activeTrackLabel}`
+                : `${revType} • ${surah.versesCount} Ayet • Aktif Meal: ${activeTrackLabel}`;
 
-            this.dom.currentSurahTitle.textContent = `${surah.id}. ${displayName} (${surah.arabicName})`;
-            this.dom.currentSurahSub.textContent = this.state.lang === "tr"
-                ? `${revType} • ${surah.versesCount} Ayet • Aktif Meal: ${trackLabel}`
-                : `${revType} • ${surah.versesCount} Verses • Active Track: ${trackLabel}`;
+            if (this.dom.bismillahContainer) {
+                this.dom.bismillahContainer.style.display = "block";
+            }
 
-            this.dom.bismillahContainer.style.display = "";
+            this.dom.surahSelect.value = String(surah.id);
+            this.dom.studioSurahSelect.value = String(surah.id);
+            this.syncVerseInputBoundsAndValue(surah.id, this.state.activeVerseNum);
 
-            const container = this.dom.versesContainer;
-            while (container.firstChild) container.removeChild(container.firstChild);
-
-            const arFontPx = (1.65 * (this.state.fontScale / 100)).toFixed(2);
-            const trFontPx = (0.95 * (this.state.fontScale / 100)).toFixed(2);
-            const noteFontPx = (0.82 * (this.state.fontScale / 100)).toFixed(2);
-            const isUnbounded = this.state.notesHeight === "full";
+            this.dom.versesContainer.textContent = "";
 
             surah.verses.forEach(verse => {
-                const card = document.createElement("article");
-                card.className = "verse-card";
-                card.id = `verse-${surah.id}-${verse.number}`;
-                if (verse.number === this.state.activeVerseNum) {
-                    card.classList.add("active-verse");
-                }
-
-                const secAr = document.createElement("div");
-                secAr.className = "sec-arabic";
-                secAr.setAttribute("data-col", "arabic");
-
-                const arTop = document.createElement("div");
-                arTop.className = "sec-arabic-top";
-
-                const badge = document.createElement("span");
-                badge.className = "ayah-badge";
-                badge.textContent = `${surah.id}:${verse.number}`;
-
-                const actions = document.createElement("div");
-                actions.className = "verse-actions";
-
-                const btnCopy = document.createElement("button");
-                btnCopy.type = "button";
-                btnCopy.className = "btn btn-xs";
-                btnCopy.textContent = this.state.lang === "tr" ? "Kopyala" : "Copy";
-                btnCopy.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    this.copyVerseText(surah, verse, false);
-                });
-
-                const btnCopyWithNotes = document.createElement("button");
-                btnCopyWithNotes.type = "button";
-                btnCopyWithNotes.className = "btn btn-xs";
-                btnCopyWithNotes.textContent = this.state.lang === "tr" ? "+Not" : "+Notes";
-                btnCopyWithNotes.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    this.copyVerseText(surah, verse, true);
-                });
-
-                const btnEdit = document.createElement("button");
-                btnEdit.type = "button";
-                btnEdit.className = "btn btn-xs";
-                btnEdit.textContent = "✎";
-                btnEdit.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    this.syncActiveVerseSelectors(surah.id, verse.number);
-                    this.openStudioModal(surah.id, verse.number);
-                });
-
-                actions.appendChild(btnCopy);
-                actions.appendChild(btnCopyWithNotes);
-                actions.appendChild(btnEdit);
-                arTop.appendChild(badge);
-                arTop.appendChild(actions);
-
-                const arScroll = document.createElement("div");
-                arScroll.className = "section-scroll-box" + (isUnbounded ? " section-unbounded" : "");
-
-                const arP = document.createElement("p");
-                arP.className = "arabic-text";
-                arP.style.fontSize = `${arFontPx}rem`;
-                arP.textContent = verse.arabic || (this.state.lang === "tr" ? "(Arapça metin henüz eklenmedi)" : "(Arabic text pending)");
-
-                arScroll.appendChild(arP);
-                secAr.appendChild(arTop);
-                secAr.appendChild(arScroll);
-
-                const rawTrack = (verse.tracks && verse.tracks[this.state.trackId]) || { text: "", notes: {} };
-                const fallbackTrack = (verse.tracks && verse.tracks.suleymaniye) || { text: "", notes: {} };
-                const isFallbackUsed = this.state.trackId !== "suleymaniye" && !rawTrack.text && Boolean(fallbackTrack.text);
-                const trackData = isFallbackUsed ? fallbackTrack : rawTrack;
-
-                const secTr = document.createElement("div");
-                secTr.className = "sec-translation";
-                secTr.setAttribute("data-col", "translation");
-
-                const trLabel = document.createElement("div");
-                trLabel.className = "sec-label";
-                const trLabelText = document.createElement("span");
-                trLabelText.textContent = trackLabel;
-                trLabel.appendChild(trLabelText);
-
-                if (isFallbackUsed) {
-                    const fbBadge = document.createElement("span");
-                    fbBadge.style.fontSize = "0.66rem";
-                    fbBadge.style.color = "var(--text-muted)";
-                    fbBadge.textContent = this.state.lang === "tr" ? "(Süleymaniye Yedeği)" : "(Foundation Fallback)";
-                    trLabel.appendChild(fbBadge);
-                }
-
-                const trScroll = document.createElement("div");
-                trScroll.className = "section-scroll-box" + (isUnbounded ? " section-unbounded" : "");
-
-                const trBody = document.createElement("div");
-                trBody.className = "translation-body";
-                trBody.style.fontSize = `${trFontPx}rem`;
-
-                if (trackData.text) {
-                    this.appendRichTextWithRefs(trBody, trackData.text, surah.id, verse.number);
-                } else {
-                    const emptySpan = document.createElement("span");
-                    emptySpan.style.color = "var(--text-muted)";
-                    emptySpan.style.fontStyle = "italic";
-                    emptySpan.textContent = this.state.lang === "tr"
-                        ? "Bu ayet için henüz meal girilmemiş. Düzenlemek için ✎ simgesine tıklayın."
-                        : "No translation entered yet for this verse. Click ✎ to add.";
-                    trBody.appendChild(emptySpan);
-                }
-
-                trScroll.appendChild(trBody);
-                secTr.appendChild(trLabel);
-                secTr.appendChild(trScroll);
-
-                const secNotes = document.createElement("div");
-                secNotes.className = "sec-notes";
-                secNotes.setAttribute("data-col", "notes");
-
-                const notesLabel = document.createElement("div");
-                notesLabel.className = "sec-label";
-                notesLabel.textContent = this.state.lang === "tr" ? "Numaralı Notlar" : "Numbered Notes";
-
-                const notesScroll = document.createElement("div");
-                notesScroll.className = "section-scroll-box" + (isUnbounded ? " section-unbounded" : "");
-
-                const notesStack = document.createElement("div");
-                notesStack.className = "notes-stack";
-
-                const notesMap = trackData.notes || {};
-                const noteKeys = Object.keys(notesMap).sort((a, b) => Number(a) - Number(b));
-
-                if (noteKeys.length === 0) {
-                    const noNote = document.createElement("div");
-                    noNote.className = "no-notes-msg";
-                    noNote.textContent = this.state.lang === "tr" ? "Bu ayette dipnot bulunmuyor." : "No footnotes for this verse.";
-                    notesStack.appendChild(noNote);
-                } else {
-                    noteKeys.forEach(nKey => {
-                        const noteBox = document.createElement("div");
-                        noteBox.className = "note-item";
-                        noteBox.id = `note-${surah.id}-${verse.number}-${nKey}`;
-                        noteBox.style.fontSize = `${noteFontPx}rem`;
-
-                        const numBadge = document.createElement("span");
-                        numBadge.className = "note-num-badge";
-                        numBadge.textContent = `[${nKey}]`;
-
-                        noteBox.appendChild(numBadge);
-                        this.appendRichTextWithRefs(noteBox, notesMap[nKey], surah.id, verse.number);
-
-                        noteBox.addEventListener("click", (e) => {
-                            if (e.target.closest(".verse-xref")) return;
-                            this.recordNavigationEntry({ surahId: surah.id, verseNum: verse.number, noteKey: nKey });
-                            this.syncActiveVerseSelectors(surah.id, verse.number);
-                            this.highlightFootnotePair(surah.id, verse.number, nKey);
-                        });
-
-                        notesStack.appendChild(noteBox);
-                    });
-                }
-
-                notesScroll.appendChild(notesStack);
-                secNotes.appendChild(notesLabel);
-                secNotes.appendChild(notesScroll);
-
-                card.addEventListener("click", () => {
-                    this.recordNavigationEntry({ surahId: surah.id, verseNum: verse.number, noteKey: null });
-                    this.syncActiveVerseSelectors(surah.id, verse.number);
-                    document.querySelectorAll(".verse-card.active-verse").forEach(el => el.classList.remove("active-verse"));
-                    card.classList.add("active-verse");
-                });
-
-                card.appendChild(secAr);
-                card.appendChild(secTr);
-                card.appendChild(secNotes);
-                container.appendChild(card);
+                const card = this.createVerseCard(surah, verse);
+                this.dom.versesContainer.appendChild(card);
             });
 
-            this.applyMobileColumnFilter();
+            this.applyFontScale(this.state.fontScale);
+            this.applyNotesHeightPreset(this.state.notesHeight);
+            this.applyMobileTabVisibility();
+            this.updateNavHistoryUi();
         }
 
-        appendRichTextWithRefs(targetEl, rawText, currentSurahId, currentVerseNum, highlightQuery = "") {
-            if (!rawText) return;
-            const tokenRegex = /\[([^\[\]]+)\]/g;
-            let lastIdx = 0;
-            let match;
+        createVerseCard(surah, verse) {
+            const isEn = this.state.lang === "en";
+            const trackData = this.getVerseTrackData(verse, this.state.trackId);
+            const notesObj = trackData.notes || {};
 
-            while ((match = tokenRegex.exec(rawText)) !== null) {
-                if (match.index > lastIdx) {
-                    this.appendHighlightedTextNode(targetEl, rawText.slice(lastIdx, match.index), highlightQuery);
+            const card = document.createElement("article");
+            card.className = "verse-card";
+            card.id = `verse-card-${surah.id}-${verse.number}`;
+            card.dataset.surahId = String(surah.id);
+            card.dataset.verseNum = String(verse.number);
+
+            card.addEventListener("click", (e) => {
+                if (e.target.closest("button, .fn-ref, .verse-xref")) return;
+                this.focusVerse(surah.id, verse.number, { recordHistory: true, smooth: false });
+            });
+
+            // SECTION 1: ARABIC TEXT
+            const secArabic = document.createElement("div");
+            secArabic.className = "sec-arabic";
+            secArabic.dataset.section = "arabic";
+
+            const secArabicTop = document.createElement("div");
+            secArabicTop.className = "sec-arabic-top";
+
+            const badge = document.createElement("span");
+            badge.className = "ayah-badge";
+            badge.textContent = `${surah.id}:${verse.number}`;
+
+            const actions = document.createElement("div");
+            actions.className = "verse-actions";
+
+            const btnEditThis = document.createElement("button");
+            btnEditThis.type = "button";
+            btnEditThis.className = "btn btn-xs";
+            btnEditThis.textContent = isEn ? "✎ Edit" : "✎ Düzenle";
+            btnEditThis.addEventListener("click", (e) => {
+                e.stopPropagation();
+                this.openStudioForVerse(surah.id, verse.number);
+            });
+
+            const btnCopyThis = document.createElement("button");
+            btnCopyThis.type = "button";
+            btnCopyThis.className = "btn btn-xs";
+            btnCopyThis.textContent = isEn ? "Copy" : "Kopyala";
+            btnCopyThis.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const surahLabel = this.getSurahDisplayName(surah, this.state.lang);
+                const plainNotes = Object.entries(notesObj).map(([k, v]) => `[${k}] ${v}`).join("\n");
+                const payload = `${surahLabel} (${surah.id}:${verse.number})\n${verse.arabic || ""}\n\n${trackData.text || ""}${plainNotes ? "\n\n" + plainNotes : ""}`;
+                this.copyTextToClipboard(payload, isEn ? "Verse copied." : "Ayet kopyalandı.");
+            });
+
+            actions.appendChild(btnEditThis);
+            actions.appendChild(btnCopyThis);
+            secArabicTop.appendChild(badge);
+            secArabicTop.appendChild(actions);
+
+            const arabicScrollBox = document.createElement("div");
+            arabicScrollBox.className = "section-scroll-box";
+
+            const arabicEl = document.createElement("p");
+            arabicEl.className = "arabic-text";
+            arabicEl.textContent = verse.arabic || (isEn ? "(Arabic text not loaded yet)" : "(Arapça metin henüz yüklenmedi)");
+            arabicScrollBox.appendChild(arabicEl);
+
+            secArabic.appendChild(secArabicTop);
+            secArabic.appendChild(arabicScrollBox);
+
+            // SECTION 2: TRANSLATION WITH [1] FOOTNOTE & [Surah X:Y] CROSS-REF PILLS
+            const secTranslation = document.createElement("div");
+            secTranslation.className = "sec-translation";
+            secTranslation.dataset.section = "translation";
+
+            const trLabel = document.createElement("div");
+            trLabel.className = "sec-label";
+            const trLabelSpan = document.createElement("span");
+            trLabelSpan.textContent = isEn ? "Translation" : "Meal";
+            trLabel.appendChild(trLabelSpan);
+
+            const trScrollBox = document.createElement("div");
+            trScrollBox.className = "section-scroll-box";
+
+            const trBody = document.createElement("div");
+            trBody.className = "translation-body";
+            this.appendRichTextWithRefs(trBody, trackData.text || "", surah.id, verse.number, null);
+            trScrollBox.appendChild(trBody);
+
+            secTranslation.appendChild(trLabel);
+            secTranslation.appendChild(trScrollBox);
+
+            // SECTION 3: NUMBERED NOTES & COMMENTARY
+            const secNotes = document.createElement("div");
+            secNotes.className = "sec-notes";
+            secNotes.dataset.section = "notes";
+
+            const notesLabel = document.createElement("div");
+            notesLabel.className = "sec-label";
+            const notesLabelSpan = document.createElement("span");
+            notesLabelSpan.textContent = isEn ? "Numbered Notes" : "Numaralı Notlar";
+            notesLabel.appendChild(notesLabelSpan);
+
+            const notesScrollBox = document.createElement("div");
+            notesScrollBox.className = "section-scroll-box";
+            notesScrollBox.id = `notes-box-${surah.id}-${verse.number}`;
+
+            const notesStack = document.createElement("div");
+            notesStack.className = "notes-stack";
+
+            const noteKeys = Object.keys(notesObj).sort((a, b) => Number(a) - Number(b));
+            if (noteKeys.length === 0) {
+                const emptyMsg = document.createElement("div");
+                emptyMsg.className = "no-notes-msg";
+                emptyMsg.textContent = isEn
+                    ? "No numbered notes for this verse yet."
+                    : "Bu ayet için henüz numaralı not eklenmemiş.";
+                notesStack.appendChild(emptyMsg);
+            } else {
+                noteKeys.forEach(numKey => {
+                    const noteCard = document.createElement("div");
+                    noteCard.className = "note-item";
+                    noteCard.id = `note-${surah.id}-${verse.number}-${numKey}`;
+                    noteCard.dataset.noteNum = numKey;
+
+                    const numBadge = document.createElement("span");
+                    numBadge.className = "note-num-badge";
+                    numBadge.textContent = `[${numKey}]`;
+                    noteCard.appendChild(numBadge);
+
+                    this.appendRichTextWithRefs(noteCard, String(notesObj[numKey]), surah.id, verse.number, null);
+
+                    noteCard.addEventListener("click", (e) => {
+                        if (e.target.closest(".verse-xref, .fn-ref")) return;
+                        e.stopPropagation();
+                        this.highlightFootnote(surah.id, verse.number, numKey, { scrollToNote: false, recordHistory: true });
+                    });
+
+                    notesStack.appendChild(noteCard);
+                });
+            }
+
+            notesScrollBox.appendChild(notesStack);
+            secNotes.appendChild(notesLabel);
+            secNotes.appendChild(notesScrollBox);
+
+            card.appendChild(secArabic);
+            card.appendChild(secTranslation);
+            card.appendChild(secNotes);
+
+            return card;
+        }
+
+        appendRichTextWithRefs(container, rawText, currentSurahId, currentVerseNum, query) {
+            const text = String(rawText || "");
+            if (!text) {
+                const emptySpan = document.createElement("span");
+                emptySpan.style.color = "var(--text-muted)";
+                emptySpan.style.fontStyle = "italic";
+                emptySpan.textContent = this.state.lang === "en" ? "(No translation text yet)" : "(Meal metni henüz eklenmedi)";
+                container.appendChild(emptySpan);
+                return;
+            }
+
+            const tokenRegex = /(\[\d+\]|\[[^\]]+\d+\s*:\s*\d+\])/g;
+            const parts = text.split(tokenRegex);
+
+            parts.forEach(part => {
+                if (!part) return;
+
+                const fnMatch = part.match(/^\[(\d+)\]$/);
+                if (fnMatch) {
+                    const noteNum = fnMatch[1];
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "fn-ref";
+                    btn.textContent = `[${noteNum}]`;
+                    btn.dataset.fnTarget = `${currentSurahId}-${currentVerseNum}-${noteNum}`;
+                    btn.title = this.state.lang === "en" ? `Jump to note [${noteNum}]` : `[${noteNum}] numaralı nota git`;
+                    btn.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        this.highlightFootnote(currentSurahId, currentVerseNum, noteNum, { scrollToNote: true, recordHistory: true });
+                    });
+                    container.appendChild(btn);
+                    return;
                 }
 
-                const inside = match[1].trim();
-                if (/^\d{1,2}$/.test(inside)) {
-                    const sup = document.createElement("sup");
-                    sup.className = "fn-ref";
-                    sup.setAttribute("data-fn", `${currentSurahId}-${currentVerseNum}-${inside}`);
-                    sup.textContent = `[${inside}]`;
-                    sup.title = this.state.lang === "tr" ? `${inside}. dipnota git` : `Jump to note ${inside}`;
-                    sup.addEventListener("click", (e) => {
-                        e.stopPropagation();
-                        this.recordNavigationEntry({ surahId: currentSurahId, verseNum: currentVerseNum, noteKey: inside });
-                        this.syncActiveVerseSelectors(currentSurahId, currentVerseNum);
-                        this.highlightFootnotePair(currentSurahId, currentVerseNum, inside);
-                    });
-                    targetEl.appendChild(sup);
-                } else {
-                    const refTarget = this.parseVerseReference(inside);
-                    if (refTarget) {
-                        const xrefBtn = document.createElement("button");
-                        xrefBtn.type = "button";
-                        xrefBtn.className = "verse-xref";
-                        xrefBtn.textContent = `[${inside}]`;
-                        xrefBtn.title = this.state.lang === "tr"
-                            ? `${refTarget.surahId}:${refTarget.verseNum} ayetine git`
-                            : `Jump to verse ${refTarget.surahId}:${refTarget.verseNum}`;
-                        xrefBtn.addEventListener("click", (e) => {
+                const xrefMatch = part.match(/^\[([^\]]+?)(\d+)\s*:\s*(\d+)\]$/);
+                if (xrefMatch) {
+                    const rawSurahPart = xrefMatch[1].trim();
+                    const targetSurahId = resolveSurahIdByName(rawSurahPart) || parseInt(rawSurahPart, 10);
+                    const targetVerseNum = parseInt(xrefMatch[3], 10);
+
+                    if (targetSurahId >= 1 && targetSurahId <= 114 && targetVerseNum >= 1) {
+                        const pill = document.createElement("button");
+                        pill.type = "button";
+                        pill.className = "verse-xref";
+                        pill.textContent = part;
+                        pill.title = this.state.lang === "en"
+                            ? `Go to verse ${targetSurahId}:${targetVerseNum}`
+                            : `${targetSurahId}:${targetVerseNum} ayetine git`;
+                        pill.addEventListener("click", (e) => {
                             e.stopPropagation();
                             this.navigateToCrossReference(
-                                { surahId: currentSurahId, verseNum: currentVerseNum, noteKey: null },
-                                refTarget
+                                { surahId: currentSurahId, verseNum: currentVerseNum },
+                                targetSurahId,
+                                targetVerseNum
                             );
                         });
-                        targetEl.appendChild(xrefBtn);
-                    } else {
-                        this.appendHighlightedTextNode(targetEl, match[0], highlightQuery);
+                        container.appendChild(pill);
+                        return;
                     }
                 }
 
-                lastIdx = tokenRegex.lastIndex;
-            }
-
-            if (lastIdx < rawText.length) {
-                this.appendHighlightedTextNode(targetEl, rawText.slice(lastIdx), highlightQuery);
-            }
+                this.appendHighlightedTextNode(container, part, query);
+            });
         }
 
-        appendHighlightedTextNode(targetEl, text, query) {
-            if (!text) return;
-            if (!query) {
-                targetEl.appendChild(document.createTextNode(text));
+        appendHighlightedTextNode(container, text, query) {
+            if (!query || !query.trim()) {
+                container.appendChild(document.createTextNode(text));
                 return;
             }
-            const lowerText = text.toLowerCase();
-            const lowerQuery = query.toLowerCase();
-            let pos = 0;
-            let idx = lowerText.indexOf(lowerQuery, pos);
-            if (idx === -1) {
-                targetEl.appendChild(document.createTextNode(text));
-                return;
-            }
-            while (idx !== -1) {
-                if (idx > pos) {
-                    targetEl.appendChild(document.createTextNode(text.slice(pos, idx)));
+            const escaped = query.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const regex = new RegExp(`(${escaped})`, "gi");
+            const chunks = text.split(regex);
+            chunks.forEach(chunk => {
+                if (!chunk) return;
+                if (chunk.toLowerCase() === query.trim().toLowerCase()) {
+                    const mark = document.createElement("mark");
+                    mark.className = "hl";
+                    mark.textContent = chunk;
+                    container.appendChild(mark);
+                } else {
+                    container.appendChild(document.createTextNode(chunk));
                 }
-                const mark = document.createElement("mark");
-                mark.className = "hl";
-                mark.textContent = text.slice(idx, idx + query.length);
-                targetEl.appendChild(mark);
-                pos = idx + query.length;
-                idx = lowerText.indexOf(lowerQuery, pos);
+            });
+        }
+
+        highlightFootnote(surahId, verseNum, noteNum, options = {}) {
+            const { scrollToNote = true, recordHistory = true } = options;
+            const card = document.getElementById(`verse-card-${surahId}-${verseNum}`);
+            if (!card) return;
+
+            card.querySelectorAll(".fn-ref.fn-active").forEach(el => el.classList.remove("fn-active"));
+            card.querySelectorAll(".note-item.note-highlighted").forEach(el => el.classList.remove("note-highlighted"));
+
+            card.querySelectorAll(`.fn-ref[data-fn-target="${surahId}-${verseNum}-${noteNum}"]`).forEach(refEl => {
+                refEl.classList.add("fn-active");
+            });
+
+            const noteEl = document.getElementById(`note-${surahId}-${verseNum}-${noteNum}`);
+            if (noteEl) {
+                noteEl.classList.add("note-highlighted");
+                if (scrollToNote) {
+                    const notesBox = noteEl.closest(".section-scroll-box");
+                    if (notesBox) {
+                        notesBox.scrollTop = Math.max(0, noteEl.offsetTop - notesBox.offsetTop - 8);
+                    }
+                }
             }
-            if (pos < text.length) {
-                targetEl.appendChild(document.createTextNode(text.slice(pos)));
+
+            if (recordHistory) {
+                this.recordHistoryEntry({
+                    surahId: Number(surahId),
+                    verseNum: Number(verseNum),
+                    noteNum: String(noteNum)
+                });
             }
         }
 
-        recordNavigationEntry(entry) {
+        recordHistoryEntry(entry) {
             const normalized = {
-                surahId: entry.surahId,
-                verseNum: entry.verseNum,
-                noteKey: entry.noteKey || null
+                surahId: Number(entry.surahId),
+                verseNum: Number(entry.verseNum),
+                noteNum: entry.noteNum ? String(entry.noteNum) : null
             };
             const current = this.state.navHistory[this.state.navIndex];
             if (
                 current &&
                 current.surahId === normalized.surahId &&
                 current.verseNum === normalized.verseNum &&
-                (current.noteKey || null) === normalized.noteKey
+                (current.noteNum || null) === normalized.noteNum
             ) {
+                this.updateNavHistoryUi();
                 return;
             }
-            if (this.state.navIndex < this.state.navHistory.length - 1) {
-                this.state.navHistory = this.state.navHistory.slice(0, this.state.navIndex + 1);
-            }
+
+            this.state.navHistory = this.state.navHistory.slice(0, this.state.navIndex + 1);
             this.state.navHistory.push(normalized);
             this.state.navIndex = this.state.navHistory.length - 1;
             this.updateNavHistoryUi();
         }
 
-        navigateToCrossReference(fromRef, toRef) {
-            this.recordNavigationEntry(fromRef);
-            this.recordNavigationEntry(toRef);
-            this.focusVerse(toRef.surahId, toRef.verseNum, true, toRef.noteKey || null);
+        navigateToCrossReference(fromRef, targetSurahId, targetVerseNum) {
+            if (
+                this.state.navHistory.length === 0 &&
+                fromRef &&
+                fromRef.surahId &&
+                fromRef.verseNum
+            ) {
+                this.recordHistoryEntry({
+                    surahId: fromRef.surahId,
+                    verseNum: fromRef.verseNum,
+                    noteNum: null
+                });
+            }
+
+            const targetSurah = this.getSurah(targetSurahId);
+            if (!targetSurah) {
+                const msg = this.state.lang === "en"
+                    ? `Surah ${targetSurahId} is not loaded in the current JSON dataset yet.`
+                    : `${targetSurahId}. sure mevcut JSON verisinde henüz yüklü değil.`;
+                this.showToast(msg);
+                return;
+            }
+
+            this.focusVerse(targetSurahId, targetVerseNum, {
+                recordHistory: true,
+                smooth: true,
+                pulse: true
+            });
         }
 
-        navigateHistory(delta) {
-            const nextIdx = this.state.navIndex + delta;
-            if (nextIdx < 0 || nextIdx >= this.state.navHistory.length) return;
-            this.state.navIndex = nextIdx;
-            const target = this.state.navHistory[nextIdx];
+        navigateHistory(direction) {
+            const nextIndex = this.state.navIndex + direction;
+            if (nextIndex < 0 || nextIndex >= this.state.navHistory.length) return;
+            this.state.navIndex = nextIndex;
+            const target = this.state.navHistory[nextIndex];
+            this.focusVerse(target.surahId, target.verseNum, {
+                recordHistory: false,
+                smooth: true,
+                pulse: false,
+                noteNum: target.noteNum || null
+            });
             this.updateNavHistoryUi();
-            this.focusVerse(target.surahId, target.verseNum, true, target.noteKey || null);
         }
 
         updateNavHistoryUi() {
-            const hist = this.state.navHistory;
-            this.dom.navHistoryBar.classList.remove("hidden");
-            if (hist.length === 0) {
-                this.dom.btnNavBack.disabled = true;
-                this.dom.btnNavForward.disabled = true;
+            const t = this.getTranslations(this.state.lang);
+            this.dom.btnNavBack.textContent = t.navBack;
+            this.dom.btnNavForward.textContent = t.navForward;
+            this.dom.btnNavBack.disabled = this.state.navIndex <= 0;
+            this.dom.btnNavForward.disabled = this.state.navIndex >= this.state.navHistory.length - 1;
+
+            if (this.state.navHistory.length === 0) {
                 this.dom.navHistoryTrail.textContent = `${this.state.surahId}:${this.state.activeVerseNum}`;
                 return;
             }
-            this.dom.btnNavBack.disabled = this.state.navIndex <= 0;
-            this.dom.btnNavForward.disabled = this.state.navIndex >= hist.length - 1;
-            const current = hist[this.state.navIndex];
-            const prev = this.state.navIndex > 0 ? hist[this.state.navIndex - 1] : null;
-            const curLabel = current.noteKey ? `${current.surahId}:${current.verseNum}[${current.noteKey}]` : `${current.surahId}:${current.verseNum}`;
-            const prevLabel = prev
-                ? (prev.noteKey ? `${prev.surahId}:${prev.verseNum}[${prev.noteKey}]` : `${prev.surahId}:${prev.verseNum}`)
-                : null;
-            this.dom.navHistoryTrail.textContent = prevLabel
-                ? `${prevLabel} → ${curLabel}`
-                : curLabel;
+
+            const start = Math.max(0, this.state.navIndex - 2);
+            const end = Math.min(this.state.navHistory.length - 1, this.state.navIndex + 2);
+            const labels = [];
+            for (let i = start; i <= end; i++) {
+                const h = this.state.navHistory[i];
+                const refText = h.noteNum ? `${h.surahId}:${h.verseNum}[${h.noteNum}]` : `${h.surahId}:${h.verseNum}`;
+                labels.push(i === this.state.navIndex ? `[${refText}]` : refText);
+            }
+            this.dom.navHistoryTrail.textContent = labels.join(" → ");
         }
 
-        focusVerse(surahId, verseNum, pulse = false, noteKey = null) {
-            const surah = this.db.surahs.find(s => s.id === surahId);
-            if (!surah) {
-                const catalogEntry = ALL_114_SURAHS_CATALOG.find(item => item[0] === surahId);
-                const sLabel = catalogEntry ? (this.state.lang === "tr" ? catalogEntry[2] : catalogEntry[1]) : `Surah ${surahId}`;
-                this.syncActiveVerseSelectors(surahId, verseNum);
-                this.showToast(
-                    this.state.lang === "tr"
-                        ? `${surahId}. ${sLabel} (${surahId}:${verseNum}) henüz JSON dosyasında yüklü değil.`
-                        : `${surahId}. ${sLabel} (${surahId}:${verseNum}) is not loaded in JSON yet.`,
-                    this.state.lang === "tr" ? "Sureyi Şablonla" : "Scaffold Surah",
-                    () => {
-                        this.scaffoldSurahById(surahId, false);
-                        this.focusVerse(surahId, verseNum, pulse, noteKey);
-                    }
-                );
-                return;
-            }
+        focusVerse(surahId, verseNum, options = {}) {
+            const {
+                recordHistory = false,
+                smooth = true,
+                pulse = false,
+                noteNum = null
+            } = options;
 
-            if (this.state.surahId !== surahId) {
-                this.syncActiveVerseSelectors(surahId, verseNum);
+            const numericSurahId = Number(surahId);
+            const maxVerses = this.getMaxVerseCountForSurah(numericSurahId);
+            const clampedVerse = Math.min(Math.max(parseInt(verseNum, 10) || 1, 1), maxVerses);
+
+            this.state.activeVerseNum = clampedVerse;
+            this.syncVerseInputBoundsAndValue(numericSurahId, clampedVerse);
+
+            if (numericSurahId !== this.state.surahId && this.getSurah(numericSurahId)) {
+                this.state.surahId = numericSurahId;
                 this.renderSurah();
-            } else {
-                this.syncActiveVerseSelectors(surahId, verseNum);
-                document.querySelectorAll(".verse-card.active-verse").forEach(el => el.classList.remove("active-verse"));
             }
 
-            requestAnimationFrame(() => {
-                let targetCard = document.getElementById(`verse-${surahId}-${verseNum}`);
-                if (!targetCard && surah.verses.length > 0) {
-                    const nearest = surah.verses.find(v => v.number >= verseNum) || surah.verses[surah.verses.length - 1];
-                    targetCard = document.getElementById(`verse-${surahId}-${nearest.number}`);
-                }
-                if (targetCard) {
-                    targetCard.classList.add("active-verse");
-                    if (pulse) {
-                        targetCard.classList.remove("xref-pulse");
-                        void targetCard.offsetWidth;
-                        targetCard.classList.add("xref-pulse");
-                    }
-                    this.fastScrollToElement(targetCard, 350);
-                }
-                if (noteKey) {
-                    this.highlightFootnotePair(surahId, verseNum, noteKey);
-                } else {
-                    document.querySelectorAll(".note-highlighted").forEach(el => el.classList.remove("note-highlighted"));
-                    document.querySelectorAll(".fn-active").forEach(el => el.classList.remove("fn-active"));
-                }
-            });
-        }
+            document.querySelectorAll(".verse-card.active-verse").forEach(c => c.classList.remove("active-verse"));
 
-        parseVerseReference(token) {
-            const m = token.match(/^(?:(.+?)\s+)?(\d{1,3})\s*[:/]\s*(\d{1,3})$/);
-            if (!m) return null;
-            const rawName = m[1];
-            const surahId = parseInt(m[2], 10);
-            const verseNum = parseInt(m[3], 10);
-            if (surahId < 1 || surahId > 114 || verseNum < 1) return null;
-            if (rawName) {
-                const resolved = resolveSurahIdByName(rawName);
-                if (resolved !== null && resolved !== surahId) {
-                    return null;
+            let targetCard = document.getElementById(`verse-card-${numericSurahId}-${clampedVerse}`);
+            if (!targetCard) {
+                const surah = this.getSurah(numericSurahId);
+                if (surah && Array.isArray(surah.verses) && surah.verses.length > 0) {
+                    const nearest = surah.verses.reduce((prev, curr) =>
+                        Math.abs(curr.number - clampedVerse) < Math.abs(prev.number - clampedVerse) ? curr : prev
+                    );
+                    this.state.activeVerseNum = nearest.number;
+                    this.syncVerseInputBoundsAndValue(numericSurahId, nearest.number);
+                    targetCard = document.getElementById(`verse-card-${numericSurahId}-${nearest.number}`);
                 }
             }
-            return { surahId, verseNum };
-        }
 
-        highlightFootnotePair(surahId, verseNum, noteKey) {
-            document.querySelectorAll(".note-highlighted").forEach(el => el.classList.remove("note-highlighted"));
-            document.querySelectorAll(".fn-active").forEach(el => el.classList.remove("fn-active"));
-
-            const noteEl = document.getElementById(`note-${surahId}-${verseNum}-${noteKey}`);
-            if (noteEl) {
-                noteEl.classList.add("note-highlighted");
-                noteEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
-            }
-            document.querySelectorAll(`[data-fn="${surahId}-${verseNum}-${noteKey}"]`).forEach(el => {
-                el.classList.add("fn-active");
-            });
-        }
-
-        fastScrollToElement(targetEl, durationMs = 350) {
-            const viewport = this.dom.versesViewport;
-            if (!viewport || !targetEl) return;
-
-            const vpRect = viewport.getBoundingClientRect();
-            const elRect = targetEl.getBoundingClientRect();
-            const offsetInVp = elRect.top - vpRect.top;
-            const targetScrollTop = Math.max(
-                0,
-                viewport.scrollTop + offsetInVp - (vpRect.height / 2) + (elRect.height / 2)
-            );
-
-            const distance = targetScrollTop - viewport.scrollTop;
-            if (Math.abs(distance) > vpRect.height * 1.5) {
-                viewport.scrollTop = targetScrollTop - Math.sign(distance) * (vpRect.height * 0.45);
-            }
-
-            const startScroll = viewport.scrollTop;
-            const delta = targetScrollTop - startScroll;
-            if (Math.abs(delta) < 2) {
-                viewport.scrollTop = targetScrollTop;
-                return;
-            }
-
-            const startTime = performance.now();
-            const step = (now) => {
-                const elapsed = now - startTime;
-                const progress = Math.min(1, elapsed / durationMs);
-                const eased = 1 - Math.pow(1 - progress, 3);
-                viewport.scrollTop = startScroll + delta * eased;
-                if (progress < 1) {
-                    requestAnimationFrame(step);
+            if (targetCard) {
+                targetCard.classList.add("active-verse");
+                if (pulse) {
+                    targetCard.classList.remove("xref-pulse");
+                    void targetCard.offsetWidth;
+                    targetCard.classList.add("xref-pulse");
                 }
-            };
-            requestAnimationFrame(step);
-        }
-
-        applyMobileColumnFilter() {
-            const isMobile = window.innerWidth <= 960;
-            const tab = this.state.mobileTab;
-            document.querySelectorAll("[data-col]").forEach(el => {
-                if (!isMobile || tab === "all") {
-                    el.style.display = "";
-                } else {
-                    el.style.display = el.getAttribute("data-col") === tab ? "" : "none";
-                }
-            });
-        }
-
-        copyVerseText(surah, verse, includeNotes = false) {
-            const rawTrack = (verse.tracks && verse.tracks[this.state.trackId]) || { text: "", notes: {} };
-            const fallbackTrack = (verse.tracks && verse.tracks.suleymaniye) || { text: "", notes: {} };
-            const trackData = (this.state.trackId !== "suleymaniye" && !rawTrack.text && fallbackTrack.text)
-                ? fallbackTrack
-                : rawTrack;
-
-            const sName = this.state.lang === "tr" ? (surah.nameTr || surah.name) : surah.name;
-            const lines = [
-                `${sName} ${surah.id}:${verse.number}`,
-                verse.arabic,
-                trackData.text || ""
-            ];
-
-            if (includeNotes) {
-                const notesMap = trackData.notes || {};
-                const noteKeys = Object.keys(notesMap).sort((a, b) => Number(a) - Number(b));
-                if (noteKeys.length > 0) {
-                    lines.push("");
-                    lines.push(this.state.lang === "tr" ? "--- Dipnotlar ---" : "--- Footnotes ---");
-                    noteKeys.forEach(k => {
-                        lines.push(`[${k}] ${notesMap[k]}`);
+                if (this.dom.versesViewport) {
+                    const viewportRect = this.dom.versesViewport.getBoundingClientRect();
+                    const cardRect = targetCard.getBoundingClientRect();
+                    const desiredScrollTop = this.dom.versesViewport.scrollTop + (cardRect.top - viewportRect.top) - 12;
+                    this.dom.versesViewport.scrollTo({
+                        top: Math.max(0, desiredScrollTop),
+                        behavior: smooth ? "smooth" : "auto"
                     });
                 }
             }
 
-            this.copyStringToClipboard(lines.join("\n"));
-            const suffix = includeNotes
-                ? (this.state.lang === "tr" ? " (dipnotlarla birlikte)" : " (with footnotes)")
-                : "";
-            this.showToast(
-                this.state.lang === "tr"
-                    ? `${surah.id}:${verse.number}${suffix} panoya kopyalandı.`
-                    : `Copied ${surah.id}:${verse.number}${suffix} to clipboard.`
-            );
-        }
+            if (noteNum) {
+                this.highlightFootnote(numericSurahId, this.state.activeVerseNum, noteNum, {
+                    scrollToNote: true,
+                    recordHistory: false
+                });
+            }
 
-        copyStringToClipboard(str) {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(str).catch(() => {});
+            if (recordHistory) {
+                this.recordHistoryEntry({
+                    surahId: numericSurahId,
+                    verseNum: this.state.activeVerseNum,
+                    noteNum: noteNum || null
+                });
             } else {
-                const ta = document.createElement("textarea");
-                ta.value = str;
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand("copy");
-                document.body.removeChild(ta);
+                this.updateNavHistoryUi();
             }
         }
 
-        normalizeArabic(str) {
-            if (!str) return "";
-            return str
-                .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, "")
-                .replace(/[أإآٱ]/g, "ا")
-                .replace(/ى/g, "ي")
-                .replace(/ة/g, "ه");
+        handleAyahJumpSubmit() {
+            const rawVal = parseInt(this.dom.ayahInput.value, 10);
+            const maxVerses = this.getMaxVerseCountForSurah(this.state.surahId);
+            const targetVerse = Math.min(Math.max(Number.isNaN(rawVal) ? 1 : rawVal, 1), maxVerses);
+            this.focusVerse(this.state.surahId, targetVerse, { recordHistory: true, smooth: true, pulse: true });
+        }
+
+        applyMobileTabVisibility() {
+            const isMobile = window.innerWidth <= 640;
+            const tab = this.state.mobileTab;
+            document.querySelectorAll(".verse-card").forEach(card => {
+                const ar = card.querySelector(".sec-arabic");
+                const tr = card.querySelector(".sec-translation");
+                const nt = card.querySelector(".sec-notes");
+                if (!ar || !tr || !nt) return;
+                if (!isMobile || tab === "all") {
+                    ar.style.display = "";
+                    tr.style.display = "";
+                    nt.style.display = "";
+                } else {
+                    ar.style.display = tab === "arabic" ? "" : "none";
+                    tr.style.display = tab === "translation" ? "" : "none";
+                    nt.style.display = tab === "notes" ? "" : "none";
+                }
+            });
         }
 
         openSearchModal() {
             this.dom.searchModal.classList.remove("hidden");
             this.dom.searchInput.focus();
-            this.runSearch();
+            this.runSearch(this.dom.searchInput.value);
         }
 
-        runSearch() {
-            const rawQuery = this.dom.searchInput.value.trim();
-            const listEl = this.dom.searchResultsList;
-            while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
+        closeSearchModal() {
+            this.dom.searchModal.classList.add("hidden");
+        }
 
-            if (rawQuery.length < 2) {
-                this.dom.searchResultsCount.textContent = this.state.lang === "tr" ? "En az 2 karakter yazın" : "Type at least 2 chars";
-                return;
-            }
-
+        runSearch(rawQuery) {
+            const query = (rawQuery || "").trim();
+            const qLower = query.toLowerCase();
             const searchAr = this.dom.chkSearchArabic.checked;
             const searchTr = this.dom.chkSearchTranslation.checked;
             const searchNotes = this.dom.chkSearchNotes.checked;
-            const searchAllTracks = this.dom.chkSearchAllTracks.checked;
+            const allTracks = this.dom.chkSearchAllTracks.checked;
+            const isEn = this.state.lang === "en";
 
-            const qLower = rawQuery.toLowerCase();
-            const qNormAr = this.normalizeArabic(rawQuery);
-            const isArabicQuery = /[\u0600-\u06FF]/.test(rawQuery);
+            this.dom.searchResultsList.textContent = "";
 
-            const tracksToCheck = searchAllTracks
+            if (!query) {
+                this.dom.searchResultsCount.textContent = isEn ? "0 results" : "0 sonuç";
+                const hint = document.createElement("p");
+                hint.style.color = "var(--text-muted)";
+                hint.style.fontSize = "0.84rem";
+                hint.textContent = isEn
+                    ? "Type a word in Arabic, translation, or numbered notes to search across loaded verses."
+                    : "Yüklü ayetlerde Arapça, meal veya numaralı notlar içinde aramak için bir kelime yazın.";
+                this.dom.searchResultsList.appendChild(hint);
+                return;
+            }
+
+            const trackIdsToCheck = allTracks
                 ? Object.keys(this.db.translationsMeta || { suleymaniye: 1, custom: 1 })
                 : [this.state.trackId];
 
-            const results = [];
+            const matches = [];
 
-            for (const surah of this.db.surahs) {
-                for (const verse of surah.verses) {
-                    const matchedIn = new Set();
+            this.db.surahs.forEach(surah => {
+                surah.verses.forEach(verse => {
+                    const arMatch = searchAr && (verse.arabic || "").toLowerCase().includes(qLower);
 
-                    if (searchAr && verse.arabic) {
-                        if (this.normalizeArabic(verse.arabic).includes(qNormAr)) {
-                            matchedIn.add(this.state.lang === "tr" ? "Arapça" : "Arabic");
+                    trackIdsToCheck.forEach(tId => {
+                        const tData = this.getVerseTrackData(verse, tId);
+                        const trText = tData.text || "";
+                        const notesObj = tData.notes || {};
+
+                        const trMatch = searchTr && trText.toLowerCase().includes(qLower);
+                        const matchedNoteEntries = Object.entries(notesObj).filter(([, nText]) =>
+                            searchNotes && String(nText).toLowerCase().includes(qLower)
+                        );
+                        const noteMatch = matchedNoteEntries.length > 0;
+
+                        if (arMatch || trMatch || noteMatch) {
+                            matches.push({
+                                surah,
+                                verse,
+                                trackId: tId,
+                                trText,
+                                notesObj,
+                                arMatch,
+                                trMatch,
+                                noteMatch
+                            });
                         }
-                    }
+                    });
+                });
+            });
 
-                    let matchedTrackId = this.state.trackId;
-                    for (const tId of tracksToCheck) {
-                        const tObj = (verse.tracks && verse.tracks[tId]) || { text: "", notes: {} };
-                        if (searchTr && tObj.text && tObj.text.toLowerCase().includes(qLower)) {
-                            matchedIn.add(this.state.lang === "tr" ? "Meal" : "Translation");
-                            matchedTrackId = tId;
-                        }
-                        if (searchNotes && tObj.notes) {
-                            for (const nVal of Object.values(tObj.notes)) {
-                                if (String(nVal).toLowerCase().includes(qLower)) {
-                                    matchedIn.add(this.state.lang === "tr" ? "Dipnot" : "Footnote");
-                                    matchedTrackId = tId;
-                                }
-                            }
-                        }
-                    }
+            this.dom.searchResultsCount.textContent = isEn
+                ? `${matches.length} result${matches.length === 1 ? "" : "s"}`
+                : `${matches.length} sonuç`;
 
-                    if (matchedIn.size > 0) {
-                        results.push({
-                            surah,
-                            verse,
-                            matchedTrackId,
-                            tags: Array.from(matchedIn)
-                        });
-                    }
-                }
+            if (matches.length === 0) {
+                const empty = document.createElement("p");
+                empty.style.color = "var(--text-muted)";
+                empty.textContent = isEn ? "No matching verses or notes found." : "Eşleşen ayet veya not bulunamadı.";
+                this.dom.searchResultsList.appendChild(empty);
+                return;
             }
 
-            this.dom.searchResultsCount.textContent = this.state.lang === "tr"
-                ? `${results.length} sonuç bulundu`
-                : `${results.length} results found`;
-
-            const highlightTerm = isArabicQuery ? "" : rawQuery;
-
-            results.slice(0, 80).forEach(({ surah, verse, matchedTrackId, tags }) => {
+            matches.forEach(item => {
                 const card = document.createElement("div");
                 card.className = "search-card";
 
@@ -3446,329 +3352,321 @@
 
                 const refSpan = document.createElement("span");
                 refSpan.className = "search-surah-ref";
-                const sName = this.state.lang === "tr" ? (surah.nameTr || surah.name) : surah.name;
-                refSpan.textContent = `${surah.id}. ${sName} — ${surah.id}:${verse.number}`;
+                const sLabel = this.getSurahDisplayName(item.surah, this.state.lang);
+                refSpan.textContent = `${item.surah.id}. ${sLabel} (${item.surah.id}:${item.verse.number})`;
 
-                const tagsWrap = document.createElement("div");
-                tagsWrap.className = "search-tags";
-                tags.forEach(tg => {
-                    const tagEl = document.createElement("span");
-                    tagEl.className = "match-tag";
-                    tagEl.textContent = tg;
-                    tagsWrap.appendChild(tagEl);
-                });
+                const rightBox = document.createElement("div");
+                rightBox.style.display = "flex";
+                rightBox.style.alignItems = "center";
+                rightBox.style.gap = "0.4rem";
 
-                const btnGo = document.createElement("button");
-                btnGo.type = "button";
-                btnGo.className = "btn btn-primary btn-xs";
-                btnGo.textContent = this.state.lang === "tr" ? "Ayete Git →" : "Go to Verse →";
-                btnGo.addEventListener("click", () => {
-                    this.dom.searchModal.classList.add("hidden");
-                    if (this.state.trackId !== matchedTrackId) {
-                        this.state.trackId = matchedTrackId;
-                        this.dom.translationSelect.value = matchedTrackId;
+                const tags = document.createElement("div");
+                tags.className = "search-tags";
+                if (item.arMatch) {
+                    const tag = document.createElement("span");
+                    tag.className = "match-tag";
+                    tag.textContent = isEn ? "Arabic" : "Arapça";
+                    tags.appendChild(tag);
+                }
+                if (item.trMatch) {
+                    const tag = document.createElement("span");
+                    tag.className = "match-tag";
+                    tag.textContent = isEn ? "Translation" : "Meal";
+                    tags.appendChild(tag);
+                }
+                if (item.noteMatch) {
+                    const tag = document.createElement("span");
+                    tag.className = "match-tag";
+                    tag.textContent = isEn ? "Notes" : "Notlar";
+                    tags.appendChild(tag);
+                }
+
+                const goBtn = document.createElement("button");
+                goBtn.type = "button";
+                goBtn.className = "btn btn-primary btn-xs";
+                goBtn.textContent = isEn ? "Go to Verse →" : "Ayete Git →";
+                goBtn.addEventListener("click", () => {
+                    if (item.trackId !== this.state.trackId) {
+                        this.state.trackId = item.trackId;
+                        localStorage.setItem("alkitab_track", item.trackId);
+                        this.syncTranslationDropdown();
                     }
-                    this.focusVerse(surah.id, verse.number, true);
+                    this.closeSearchModal();
+                    this.focusVerse(item.surah.id, item.verse.number, { recordHistory: true, smooth: true, pulse: true });
                 });
-                tagsWrap.appendChild(btnGo);
 
+                rightBox.appendChild(tags);
+                rightBox.appendChild(goBtn);
                 top.appendChild(refSpan);
-                top.appendChild(tagsWrap);
+                top.appendChild(rightBox);
                 card.appendChild(top);
 
-                if (verse.arabic) {
-                    const arDiv = document.createElement("div");
-                    arDiv.className = "arabic-text";
-                    arDiv.style.fontSize = "1.35rem";
-                    arDiv.textContent = verse.arabic;
-                    card.appendChild(arDiv);
+                if (item.verse.arabic) {
+                    const arP = document.createElement("p");
+                    arP.className = "arabic-text";
+                    arP.style.fontSize = "1.35rem";
+                    this.appendHighlightedTextNode(arP, item.verse.arabic, item.arMatch ? query : null);
+                    card.appendChild(arP);
                 }
 
-                const primaryTrack = (verse.tracks && verse.tracks[matchedTrackId]) || { text: "", notes: {} };
-                const fallbackTrack = (verse.tracks && verse.tracks.suleymaniye) || { text: "", notes: {} };
-                const effectiveTrack = (matchedTrackId !== "suleymaniye" && !primaryTrack.text && fallbackTrack.text)
-                    ? fallbackTrack
-                    : primaryTrack;
-
-                if (effectiveTrack.text) {
-                    const trDiv = document.createElement("div");
-                    trDiv.className = "translation-body";
-                    trDiv.style.fontSize = "0.9rem";
-                    this.appendRichTextWithRefs(trDiv, effectiveTrack.text, surah.id, verse.number, highlightTerm);
-                    card.appendChild(trDiv);
+                if (item.trText) {
+                    const trP = document.createElement("p");
+                    trP.className = "translation-body";
+                    trP.style.fontSize = "0.9rem";
+                    this.appendRichTextWithRefs(trP, item.trText, item.surah.id, item.verse.number, item.trMatch ? query : null);
+                    card.appendChild(trP);
                 }
 
-                const notesMap = effectiveTrack.notes || {};
-                const noteKeys = Object.keys(notesMap).sort((a, b) => Number(a) - Number(b));
-                if (noteKeys.length > 0) {
+                const noteEntries = Object.entries(item.notesObj || {}).sort((a, b) => Number(a[0]) - Number(b[0]));
+                if (noteEntries.length > 0) {
                     const notesBox = document.createElement("div");
                     notesBox.className = "search-notes-box";
 
                     const notesTitle = document.createElement("div");
                     notesTitle.className = "search-notes-title";
-                    notesTitle.textContent = this.state.lang === "tr" ? "Numaralı Dipnotlar:" : "Numbered Footnotes:";
+                    notesTitle.textContent = isEn ? "Numbered Notes" : "Numaralı Notlar";
                     notesBox.appendChild(notesTitle);
 
-                    noteKeys.forEach(k => {
+                    noteEntries.forEach(([nKey, nVal]) => {
                         const row = document.createElement("div");
-                        row.style.fontSize = "0.8rem";
+                        row.style.fontSize = "0.82rem";
                         row.style.lineHeight = "1.5";
-                        const b = document.createElement("span");
-                        b.className = "note-num-badge";
-                        b.textContent = `[${k}]`;
-                        row.appendChild(b);
-                        this.appendRichTextWithRefs(row, notesMap[k], surah.id, verse.number, highlightTerm);
+                        const badge = document.createElement("span");
+                        badge.className = "note-num-badge";
+                        badge.textContent = `[${nKey}]`;
+                        row.appendChild(badge);
+                        this.appendRichTextWithRefs(row, String(nVal), item.surah.id, item.verse.number, query);
                         notesBox.appendChild(row);
                     });
 
                     card.appendChild(notesBox);
                 }
 
-                listEl.appendChild(card);
+                this.dom.searchResultsList.appendChild(card);
             });
         }
 
-        openStudioModal(surahId = this.state.surahId, verseNum = this.state.activeVerseNum) {
-            this.dom.studioModal.classList.remove("hidden");
-            this.dom.remoteJsonUrlInput.value = this.state.remoteJsonUrl || `./${this.getDefaultJsonFilename()}`;
+        openStudioForVerse(surahId = this.state.surahId, verseNum = this.state.activeVerseNum) {
             this.dom.studioSurahSelect.value = String(surahId);
             this.dom.studioTrackSelect.value = this.state.trackId;
-            this.syncStudioVerseInput(surahId, verseNum);
-            this.loadVerseIntoStudioForm();
-            this.refreshJsonPreview();
-        }
-
-        syncStudioVerseInput(surahId, selectedVerse = 1) {
             const maxVerses = this.getMaxVerseCountForSurah(surahId);
-            const clamped = Math.max(1, Math.min(maxVerses, parseInt(selectedVerse, 10) || 1));
-            if (this.dom.studioVerseInput) {
-                this.dom.studioVerseInput.max = String(maxVerses);
-                this.dom.studioVerseInput.value = String(clamped);
-            }
+            const clamped = Math.min(Math.max(parseInt(verseNum, 10) || 1, 1), maxVerses);
+            this.dom.studioVerseInput.min = "1";
+            this.dom.studioVerseInput.max = String(maxVerses);
+            this.dom.studioVerseInput.value = String(clamped);
+            this.loadVerseIntoStudio();
+            this.refreshJsonPreview();
+            this.dom.studioModal.classList.remove("hidden");
         }
 
-        updateStudioActiveBadge() {
-            const sId = parseInt(this.dom.studioSurahSelect.value, 10);
-            const vNum = Math.max(1, parseInt(this.dom.studioVerseInput.value, 10) || 1);
-            const surah = this.db.surahs.find(s => s.id === sId);
-            const sName = surah ? (this.state.lang === "tr" ? (surah.nameTr || surah.name) : surah.name) : `Surah ${sId}`;
-            this.dom.studioActiveRefBadge.textContent = `${sName} ${sId}:${vNum}`;
+        closeStudioModal() {
+            this.dom.studioModal.classList.add("hidden");
         }
 
-        loadVerseIntoStudioForm() {
-            const sId = parseInt(this.dom.studioSurahSelect.value, 10);
-            const vNum = Math.max(1, parseInt(this.dom.studioVerseInput.value, 10) || 1);
-            const tId = this.dom.studioTrackSelect.value;
+        loadVerseIntoStudio() {
+            const sId = parseInt(this.dom.studioSurahSelect.value, 10) || this.state.surahId;
+            const maxVerses = this.getMaxVerseCountForSurah(sId);
+            const rawV = parseInt(this.dom.studioVerseInput.value, 10);
+            const vNum = Math.min(Math.max(Number.isNaN(rawV) ? 1 : rawV, 1), maxVerses);
+            this.dom.studioVerseInput.min = "1";
+            this.dom.studioVerseInput.max = String(maxVerses);
+            this.dom.studioVerseInput.value = String(vNum);
+            this.dom.studioActiveRefBadge.textContent = `${sId}:${vNum}`;
 
-            this.updateStudioActiveBadge();
-
-            const surah = this.db.surahs.find(s => s.id === sId);
-            const verse = surah && surah.verses.find(v => v.number === vNum);
-            const trackData = (verse && verse.tracks && verse.tracks[tId]) || { text: "", notes: {} };
+            const tId = this.dom.studioTrackSelect.value || "custom";
+            const verse = this.findVerse(sId, vNum);
+            const trackData = verse ? this.getVerseTrackData(verse, tId) : { text: "", notes: {} };
 
             this.dom.studioTranslationInput.value = trackData.text || "";
-            const notesMap = trackData.notes || {};
-            const lines = Object.keys(notesMap)
-                .sort((a, b) => Number(a) - Number(b))
-                .map(k => `${k}: ${notesMap[k]}`);
-            this.dom.studioNotesInput.value = lines.join("\n");
+            const notesLines = Object.entries(trackData.notes || {})
+                .sort((a, b) => Number(a[0]) - Number(b[0]))
+                .map(([k, v]) => `${k}: ${v}`);
+            this.dom.studioNotesInput.value = notesLines.join("\n");
         }
 
-        saveVerseFromStudioForm() {
-            const sId = parseInt(this.dom.studioSurahSelect.value, 10);
-            const vNum = Math.max(1, parseInt(this.dom.studioVerseInput.value, 10) || 1);
-            const tId = this.dom.studioTrackSelect.value;
-
-            const surah = this.db.surahs.find(s => s.id === sId);
-            const verse = surah && surah.verses.find(v => v.number === vNum);
-            if (!verse) {
-                this.showToast(
-                    this.state.lang === "tr"
-                        ? `${sId}:${vNum} ayeti henüz şablonda yok. Önce 'Sure Şablonu Ekle' kullanın.`
-                        : `Verse ${sId}:${vNum} is not in the template yet. Click 'Add Surah Template' first.`
-                );
-                return;
-            }
-
-            verse.tracks = verse.tracks || {};
-            const parsedNotes = {};
-            const rawLines = this.dom.studioNotesInput.value.split("\n");
-            let autoNum = 1;
-            rawLines.forEach(line => {
+        parseNotesTextarea(rawText) {
+            const notes = {};
+            const lines = String(rawText || "").split(/\r?\n/);
+            let autoCounter = 1;
+            lines.forEach(line => {
                 const trimmed = line.trim();
                 if (!trimmed) return;
-                const m = trimmed.match(/^(?:\[?(\d{1,2})\]?\s*[:.\-\)]\s*)(.+)$/);
-                if (m) {
-                    parsedNotes[m[1]] = m[2].trim();
-                    autoNum = Math.max(autoNum, parseInt(m[1], 10) + 1);
+                const match = trimmed.match(/^\[?(\d+)\]?\s*[:.\-)]\s*(.+)$/);
+                if (match) {
+                    notes[match[1]] = match[2].trim();
                 } else {
-                    parsedNotes[String(autoNum++)] = trimmed;
+                    while (notes[String(autoCounter)]) autoCounter++;
+                    notes[String(autoCounter)] = trimmed;
+                    autoCounter++;
                 }
             });
+            return notes;
+        }
+
+        ensureVerseExists(surahId, verseNum) {
+            let surah = this.getSurah(surahId);
+            if (!surah) {
+                const entry = ALL_114_SURAHS_CATALOG.find(item => item[0] === Number(surahId));
+                if (!entry) return null;
+                surah = {
+                    id: entry[0],
+                    name: entry[1],
+                    nameTr: entry[2],
+                    arabicName: entry[3],
+                    revelationTypeTr: entry[5],
+                    revelationTypeEn: entry[6],
+                    versesCount: entry[4],
+                    bismillahPre: entry[0] !== 1 && entry[0] !== 9,
+                    verses: []
+                };
+                this.db.surahs.push(surah);
+                this.db.surahs.sort((a, b) => a.id - b.id);
+            }
+
+            let verse = surah.verses.find(v => v.number === Number(verseNum));
+            if (!verse) {
+                verse = {
+                    number: Number(verseNum),
+                    arabic: "",
+                    tracks: {
+                        suleymaniye: { text: "", notes: {} },
+                        custom: { text: "", notes: {} }
+                    }
+                };
+                surah.verses.push(verse);
+                surah.verses.sort((a, b) => a.number - b.number);
+            }
+            verse.tracks = verse.tracks || {};
+            verse.tracks.suleymaniye = verse.tracks.suleymaniye || { text: "", notes: {} };
+            verse.tracks.custom = verse.tracks.custom || { text: "", notes: {} };
+            return verse;
+        }
+
+        saveVerseFromStudio() {
+            const sId = parseInt(this.dom.studioSurahSelect.value, 10);
+            const maxVerses = this.getMaxVerseCountForSurah(sId);
+            const vNum = Math.min(Math.max(parseInt(this.dom.studioVerseInput.value, 10) || 1, 1), maxVerses);
+            this.dom.studioVerseInput.value = String(vNum);
+            const tId = this.dom.studioTrackSelect.value || "custom";
+
+            const verse = this.ensureVerseExists(sId, vNum);
+            if (!verse) return;
 
             verse.tracks[tId] = {
                 text: this.dom.studioTranslationInput.value.trim(),
-                notes: parsedNotes
+                notes: this.parseNotesTextarea(this.dom.studioNotesInput.value)
             };
 
-            this.saveDbToStorage();
+            this.state.trackId = tId;
+            localStorage.setItem("alkitab_track", tId);
+            this.syncTranslationDropdown();
+            this.saveCustomOverridesToStorage();
+            this.populateSurahDropdowns();
+            this.renderSurah();
+            this.focusVerse(sId, vNum, { recordHistory: true, smooth: true, pulse: true });
             this.refreshJsonPreview();
-            this.syncActiveVerseSelectors(sId, vNum);
-            if (this.state.surahId === sId) {
-                this.renderSurah();
-            }
+
             this.showToast(
-                this.state.lang === "tr"
-                    ? `${sId}:${vNum} kaydedildi. İsterseniz şimdi 'JSON İndir' ile dışa aktarabilirsiniz.`
-                    : `Saved ${sId}:${vNum}. You can now click 'Download JSON' without closing.`
+                this.state.lang === "en"
+                    ? `Saved ${sId}:${vNum}. Export JSON below to keep permanently.`
+                    : `${sId}:${vNum} kaydedildi. Kalıcı saklamak için aşağıdan JSON indirebilirsiniz.`
             );
         }
 
-        clearVerseFromStudioForm() {
+        clearCurrentVerseEdits() {
             const sId = parseInt(this.dom.studioSurahSelect.value, 10);
-            const vNum = Math.max(1, parseInt(this.dom.studioVerseInput.value, 10) || 1);
-            const tId = this.dom.studioTrackSelect.value;
-
-            const surah = this.db.surahs.find(s => s.id === sId);
-            const verse = surah && surah.verses.find(v => v.number === vNum);
-            if (!verse) return;
-
-            verse.tracks = verse.tracks || {};
-            verse.tracks[tId] = { text: "", notes: {} };
+            const vNum = parseInt(this.dom.studioVerseInput.value, 10) || 1;
+            const tId = this.dom.studioTrackSelect.value || "custom";
+            const verse = this.findVerse(sId, vNum);
+            if (verse && verse.tracks && verse.tracks[tId]) {
+                verse.tracks[tId] = { text: "", notes: {} };
+            }
             this.dom.studioTranslationInput.value = "";
             this.dom.studioNotesInput.value = "";
-
-            this.saveDbToStorage();
+            this.saveCustomOverridesToStorage();
+            this.renderSurah();
             this.refreshJsonPreview();
-            if (this.state.surahId === sId) {
-                this.renderSurah();
-            }
-            this.showToast(
-                this.state.lang === "tr" ? `${sId}:${vNum} düzeni temizlendi.` : `Cleared ${sId}:${vNum} edits.`
-            );
+            this.showToast(this.state.lang === "en" ? "Verse edits cleared." : "Ayet düzeni temizlendi.");
         }
 
         cloneSuleymaniyeToCustom() {
-            let copiedCount = 0;
-            this.db.surahs.forEach(surah => {
-                surah.verses.forEach(verse => {
-                    verse.tracks = verse.tracks || {};
-                    const src = verse.tracks.suleymaniye;
-                    const dst = verse.tracks.custom || { text: "", notes: {} };
-                    if (src && src.text && !dst.text) {
-                        verse.tracks.custom = JSON.parse(JSON.stringify(src));
-                        copiedCount++;
-                    }
-                });
-            });
-            this.saveDbToStorage();
-            this.loadVerseIntoStudioForm();
-            this.refreshJsonPreview();
-            this.renderSurah();
-            this.showToast(
-                this.state.lang === "tr"
-                    ? `${copiedCount} ayet 'Benim Mealim' katmanına kopyalandı.`
-                    : `Copied ${copiedCount} verses to 'My Translation & Notes'.`
-            );
-        }
+            const sId = parseInt(this.dom.studioSurahSelect.value, 10);
+            const vNum = parseInt(this.dom.studioVerseInput.value, 10) || 1;
+            const verse = this.ensureVerseExists(sId, vNum);
+            if (!verse) return;
 
-        exportPersonalNotesJson() {
-            const notesBundle = {
-                lang: this.state.lang,
-                exportedAt: new Date().toISOString(),
-                customVerses: []
+            const src = this.getVerseTrackData(verse, "suleymaniye");
+            verse.tracks.custom = {
+                text: src.text || "",
+                notes: Object.assign({}, src.notes || {})
             };
-
-            this.db.surahs.forEach(surah => {
-                surah.verses.forEach(verse => {
-                    const cTrack = verse.tracks && verse.tracks.custom;
-                    const hasNotes = cTrack && cTrack.notes && Object.keys(cTrack.notes).length > 0;
-                    if (cTrack && (cTrack.text || hasNotes)) {
-                        notesBundle.customVerses.push({
-                            surahId: surah.id,
-                            verseNumber: verse.number,
-                            text: cTrack.text || "",
-                            notes: cTrack.notes || {}
-                        });
-                    }
-                });
-            });
-
-            const filename = `my-quran-notes-${this.state.lang}.json`;
-            const blob = new Blob([JSON.stringify(notesBundle, null, 2)], { type: "application/json;charset=utf-8" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = filename;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            this.showToast(
-                this.state.lang === "tr"
-                    ? `${filename} indirildi (${notesBundle.customVerses.length} ayet).`
-                    : `Exported ${filename} (${notesBundle.customVerses.length} verses).`
-            );
+            this.dom.studioTrackSelect.value = "custom";
+            this.state.trackId = "custom";
+            localStorage.setItem("alkitab_track", "custom");
+            this.syncTranslationDropdown();
+            this.loadVerseIntoStudio();
+            this.saveCustomOverridesToStorage();
+            this.renderSurah();
+            this.refreshJsonPreview();
         }
 
-        importPersonalNotesJson(file) {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                try {
-                    const payload = JSON.parse(String(e.target.result));
-                    if (!payload || !Array.isArray(payload.customVerses)) {
-                        this.showToast(
-                            this.state.lang === "tr"
-                                ? "Geçersiz kişisel not JSON formatı."
-                                : "Invalid personal notes JSON file."
-                        );
-                        return;
-                    }
-
-                    let merged = 0;
-                    payload.customVerses.forEach(item => {
-                        const surah = this.db.surahs.find(s => s.id === Number(item.surahId));
-                        const verse = surah && surah.verses.find(v => v.number === Number(item.verseNumber));
-                        if (verse) {
-                            verse.tracks = verse.tracks || {};
-                            verse.tracks.custom = {
-                                text: String(item.text || ""),
-                                notes: item.notes && typeof item.notes === "object" ? item.notes : {}
-                            };
-                            merged++;
+        scaffoldSurah(surahId) {
+            const entry = ALL_114_SURAHS_CATALOG.find(item => item[0] === Number(surahId));
+            if (!entry) return;
+            const [id, enName, trName, arName, count, revTr, revEn] = entry;
+            let surah = this.getSurah(id);
+            if (!surah) {
+                surah = {
+                    id,
+                    name: enName,
+                    nameTr: trName,
+                    arabicName: arName,
+                    revelationTypeTr: revTr,
+                    revelationTypeEn: revEn,
+                    versesCount: count,
+                    bismillahPre: id !== 1 && id !== 9,
+                    verses: []
+                };
+                this.db.surahs.push(surah);
+                this.db.surahs.sort((a, b) => a.id - b.id);
+            }
+            const existingNums = new Set(surah.verses.map(v => v.number));
+            for (let v = 1; v <= count; v++) {
+                if (!existingNums.has(v)) {
+                    surah.verses.push({
+                        number: v,
+                        arabic: "",
+                        tracks: {
+                            suleymaniye: { text: "", notes: {} },
+                            custom: { text: "", notes: {} }
                         }
                     });
-
-                    this.saveDbToStorage();
-                    this.loadVerseIntoStudioForm();
-                    this.refreshJsonPreview();
-                    this.renderSurah();
-                    this.showToast(
-                        this.state.lang === "tr"
-                            ? `${merged} ayetlik kişisel not içe aktarıldı.`
-                            : `Imported personal notes for ${merged} verses.`
-                    );
-                } catch (err) {
-                    this.showToast(
-                        this.state.lang === "tr" ? "Kişisel not dosyası okunamadı." : "Could not read personal notes file."
-                    );
                 }
-            };
-            reader.readAsText(file, "utf-8");
+            }
+            surah.verses.sort((a, b) => a.number - b.number);
+        }
+
+        scaffoldAll114Surahs() {
+            ALL_114_SURAHS_CATALOG.forEach(item => this.scaffoldSurah(item[0]));
+            this.populateSurahDropdowns();
+            this.renderSurah();
+            this.refreshJsonPreview();
+            this.showToast(
+                this.state.lang === "en"
+                    ? "All 114 Surahs scaffolded in memory. Download JSON to save."
+                    : "114 surenin tamamı şablonlandı. Kaydetmek için JSON indirin."
+            );
         }
 
         refreshJsonPreview() {
             if (!this.dom.jsonExportPreview) return;
-            const preview = JSON.stringify(this.db, null, 2);
-            this.dom.jsonExportPreview.textContent = preview.length > 5000
-                ? preview.slice(0, 5000) + "\n... (" + (this.state.lang === "tr" ? "Tamamı için İndir veya Kopyala kullanın" : "Use Download or Copy for full JSON") + ")"
-                : preview;
+            const jsonStr = JSON.stringify(this.db, null, 2);
+            this.dom.jsonExportPreview.textContent = jsonStr.slice(0, 3500) + (jsonStr.length > 3500 ? "\n... (full JSON exported on download)" : "");
         }
 
-        downloadJsonFile() {
+        downloadCurrentJson() {
             const filename = this.getDefaultJsonFilename(this.state.lang);
-            const jsonStr = JSON.stringify(this.db, null, 2);
-            const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+            const blob = new Blob([JSON.stringify(this.db, null, 2)], { type: "application/json;charset=utf-8" });
             const url = URL.createObjectURL(blob);
             const a = document.createElement("a");
             a.href = url;
@@ -3778,55 +3676,148 @@
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
             this.showToast(
-                this.state.lang === "tr"
-                    ? `${filename} indirildi.`
-                    : `Downloaded ${filename}.`
+                this.state.lang === "en"
+                    ? `Downloaded ${filename}.`
+                    : `${filename} indirildi.`
             );
         }
 
-        importJsonFile(file) {
+        exportPersonalNotesJson() {
+            const payload = {
+                app: "Al-Kitab",
+                lang: this.state.lang,
+                exportedAt: new Date().toISOString(),
+                overrides: JSON.parse(localStorage.getItem(this.getStorageOverrideKey(this.state.lang)) || "{}")
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `my-quran-notes-${this.state.lang}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        importPersonalNotesJson(file) {
+            if (!file) return;
             const reader = new FileReader();
-            reader.onload = (e) => {
+            reader.onload = () => {
                 try {
-                    const imported = JSON.parse(String(e.target.result));
-                    if (!imported || !Array.isArray(imported.surahs)) {
-                        this.showToast(
-                            this.state.lang === "tr" ? "Geçersiz JSON formatı." : "Invalid JSON format."
-                        );
+                    const parsed = JSON.parse(String(reader.result || "{}"));
+                    const incoming = parsed.overrides && typeof parsed.overrides === "object" ? parsed.overrides : parsed;
+                    if (!incoming || typeof incoming !== "object") return;
+
+                    const existing = JSON.parse(localStorage.getItem(this.getStorageOverrideKey(this.state.lang)) || "{}");
+                    const merged = Object.assign({}, existing, incoming);
+                    localStorage.setItem(this.getStorageOverrideKey(this.state.lang), JSON.stringify(merged));
+                    this.loadCustomOverridesFromStorage();
+                    this.state.trackId = "custom";
+                    localStorage.setItem("alkitab_track", "custom");
+                    this.syncTranslationDropdown();
+                    this.renderSurah();
+                    this.loadVerseIntoStudio();
+                    this.refreshJsonPreview();
+                    this.showToast(this.state.lang === "en" ? "Personal notes imported." : "Kişisel notlar yüklendi.");
+                } catch (e) {
+                    this.showToast(this.state.lang === "en" ? "Invalid notes JSON file." : "Geçersiz not JSON dosyası.");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        importFullDatabaseJson(file) {
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const parsed = JSON.parse(String(reader.result || "{}"));
+                    if (!parsed || !Array.isArray(parsed.surahs)) {
+                        this.showToast(this.state.lang === "en" ? "JSON must contain a 'surahs' array." : "JSON dosyasında 'surahs' dizisi bulunmalıdır.");
                         return;
                     }
-                    this.db = imported;
+                    this.db = parsed;
                     this.normalizeDbSurahNames();
-                    this.saveDbToStorage();
                     this.populateSurahDropdowns();
                     this.populateAll114CatalogSelect();
                     this.syncTranslationDropdown();
-                    this.syncStudioVerseInput(this.state.surahId, 1);
-                    this.loadVerseIntoStudioForm();
-                    this.refreshJsonPreview();
+                    this.state.surahId = this.db.surahs[0] ? this.db.surahs[0].id : 1;
+                    this.state.activeVerseNum = 1;
                     this.renderSurah();
-                    this.showToast(
-                        this.state.lang === "tr"
-                            ? `JSON yüklendi (${this.db.surahs.length} sure).`
-                            : `Loaded JSON (${this.db.surahs.length} Surahs).`
-                    );
-                } catch (err) {
-                    this.showToast(
-                        this.state.lang === "tr" ? "JSON ayrıştırma hatası." : "JSON parse error."
-                    );
+                    this.loadVerseIntoStudio();
+                    this.refreshJsonPreview();
+                    this.showToast(this.state.lang === "en" ? `Loaded ${file.name}.` : `${file.name} yüklendi.`);
+                } catch (e) {
+                    this.showToast(this.state.lang === "en" ? "Could not parse JSON file." : "JSON dosyası okunamadı.");
                 }
             };
-            reader.readAsText(file, "utf-8");
+            reader.readAsText(file);
         }
 
-        showToast(message, actionLabel = "", actionCallback = null) {
+        async syncWithGitJson() {
+            localStorage.removeItem(this.getStorageOverrideKey(this.state.lang));
+            const officialUrl = `./${this.getDefaultJsonFilename(this.state.lang)}`;
+            this.state.remoteJsonUrl = officialUrl;
+            localStorage.setItem(`alkitab_remote_json_url_${this.state.lang}`, officialUrl);
+            this.dom.remoteJsonUrlInput.value = officialUrl;
+
+            const loaded = await this.tryLoadExternalJson(officialUrl);
+            if (!loaded) {
+                this.db = JSON.parse(JSON.stringify(DEFAULT_QURAN_DB));
+                this.normalizeDbSurahNames();
+                this.populateSurahDropdowns();
+                this.syncTranslationDropdown();
+                this.renderSurah();
+            }
+            this.loadVerseIntoStudio();
+            this.refreshJsonPreview();
+            this.showToast(
+                this.state.lang === "en"
+                    ? "Synced with official Git JSON."
+                    : "Resmi Git JSON ile eşitlendi."
+            );
+        }
+
+        async linkAndFetchRemoteUrl() {
+            const url = (this.dom.remoteJsonUrlInput.value || "").trim();
+            if (!url) return;
+            this.state.remoteJsonUrl = url;
+            localStorage.setItem(`alkitab_remote_json_url_${this.state.lang}`, url);
+            const ok = await this.tryLoadExternalJson(url);
+            this.loadVerseIntoStudio();
+            this.refreshJsonPreview();
+            this.showToast(
+                ok
+                    ? (this.state.lang === "en" ? `Fetched from ${url}` : `${url} kaynağından çekildi`)
+                    : (this.state.lang === "en" ? `Could not fetch ${url}` : `${url} kaynağından çekilemedi`)
+            );
+        }
+
+        copyTextToClipboard(text, successMessage) {
+            const textarea = document.createElement("textarea");
+            textarea.value = text;
+            textarea.style.position = "fixed";
+            textarea.style.opacity = "0";
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand("copy");
+                this.showToast(successMessage);
+            } catch (e) {
+                this.showToast(this.state.lang === "en" ? "Copy failed." : "Kopyalama başarısız.");
+            }
+            document.body.removeChild(textarea);
+        }
+
+        showToast(message, actionLabel = null, actionCb = null) {
             this.dom.toastMessage.textContent = message;
-            if (actionLabel && typeof actionCallback === "function") {
+            if (actionLabel && typeof actionCb === "function") {
                 this.dom.toastActionBtn.textContent = actionLabel;
                 this.dom.toastActionBtn.classList.remove("hidden");
                 this.dom.toastActionBtn.onclick = () => {
-                    this.dom.toastBanner.classList.add("hidden");
-                    actionCallback();
+                    this.hideToast();
+                    actionCb();
                 };
             } else {
                 this.dom.toastActionBtn.classList.add("hidden");
@@ -3834,297 +3825,240 @@
             }
             this.dom.toastBanner.classList.remove("hidden");
             clearTimeout(this._toastTimer);
-            this._toastTimer = setTimeout(() => {
-                this.dom.toastBanner.classList.add("hidden");
-            }, 6000);
+            this._toastTimer = setTimeout(() => this.hideToast(), 5000);
         }
 
-        openInfoModal(type) {
-            const body = this.dom.infoModalBody;
-            while (body.firstChild) body.removeChild(body.firstChild);
+        hideToast() {
+            this.dom.toastBanner.classList.add("hidden");
+        }
 
-            if (type === "guide") {
-                this.dom.infoModalTitle.textContent = this.state.lang === "tr"
-                    ? "114 Sure & Git / Cloudflare Pages Rehberi"
-                    : "114 Surahs & Git / Cloudflare Pages Guide";
-                const items = this.state.lang === "tr"
-                    ? [
-                        "1. Ayet Numarası Yazma: Ayet kutusuna istediğiniz numarayı (örneğin Bakara'da 286) doğrudan yazıp Enter'a basabilir veya alan değiştirebilirsiniz.",
-                        "2. Ayetler Arası Atıflar: Notlarınızın içine [Rum 30:30] veya [30:30] yazdığınızda tıklanabilir atıf rozetleri oluşur ve sure/ayet seçicileri hedef ayetle eşitlenir.",
-                        "3. Düzenleme & İndirme: 'Not / Meal Ekle' penceresinden ayeti kaydedip modalı kapatmadan güncel JSON'u indirebilir veya kişisel notlarınızı ayrı dosya olarak saklayabilirsiniz."
-                    ]
-                    : [
-                        "1. Typeable Verse Box: Type any verse number (for example 286 in Bakara) directly and press Enter or blur to jump.",
-                        "2. Cross-References: References such as [Rum 30:30] or [30:30] jump directly to the target verse and sync both Surah and Verse selectors.",
-                        "3. Edit & Export: Save verse edits in the modal and download the current JSON immediately without closing, or export personal notes separately."
-                    ];
-                items.forEach(txt => {
-                    const p = document.createElement("p");
-                    p.textContent = txt;
-                    body.appendChild(p);
-                });
+        openInfoModal(kind) {
+            const isEn = this.state.lang === "en";
+            if (kind === "guide") {
+                this.dom.infoModalTitle.textContent = isEn ? "114 Surahs & Git Guide" : "114 Sure & Git Rehberi";
+                this.dom.infoModalBody.textContent = isEn
+                    ? "Place quran-data-tr.json and quran-data-en.json alongside index.html. Use [1] for footnotes and [Rum 30:30] or [30:30] for cross-references."
+                    : "quran-data-tr.json ve quran-data-en.json dosyalarını index.html ile aynı dizine koyun. Dipnotlar için [1], ayet atıfları için [Rum 30:30] veya [30:30] kullanın.";
             } else {
-                this.dom.infoModalTitle.textContent = this.state.lang === "tr"
-                    ? "Gizlilik & Çevrimdışı PWA Mimarisi"
-                    : "Privacy & Offline PWA Architecture";
-                const items = this.state.lang === "tr"
-                    ? [
-                        "• Çevrimdışı Hazır: Tüm stiller ve okuma motoru tek HTML dosyası içindedir.",
-                        "• Tarayıcı Depolaması: Özel notlarınız ve ayarlarınız cihazınızda LocalStorage üzerinde tutulur."
-                    ]
-                    : [
-                        "• Offline Ready: Styles and reader logic run directly inside a single HTML file.",
-                        "• Local Storage: Custom notes and preferences remain stored locally in your browser."
-                    ];
-                items.forEach(txt => {
-                    const p = document.createElement("p");
-                    p.textContent = txt;
-                    body.appendChild(p);
-                });
+                this.dom.infoModalTitle.textContent = isEn ? "Privacy & Offline PWA" : "Gizlilik & Çevrimdışı PWA";
+                this.dom.infoModalBody.textContent = isEn
+                    ? "All reading preferences, custom notes, and search run locally in your browser without sending personal data to external servers."
+                    : "Tüm okuma tercihleri, özel notlar ve aramalar kişisel verilerinizi dış sunuculara göndermeden tarayıcınızda yerel olarak çalışır.";
             }
-
             this.dom.infoModal.classList.remove("hidden");
         }
 
+        closeInfoModal() {
+            this.dom.infoModal.classList.add("hidden");
+        }
+
         bindEvents() {
-            const getSelectedSurahId = () => {
-                const rawSelect = this.dom.surahSelect ? this.dom.surahSelect.value : "";
-                const parsedSelect = parseInt(rawSelect, 10);
-                if (!Number.isNaN(parsedSelect) && parsedSelect >= 1 && parsedSelect <= 114) {
-                    return parsedSelect;
-                }
-                return this.state.surahId || 1;
-            };
-
-            const syncSurahFilterState = () => {
-                const newSurahId = getSelectedSurahId();
-                this.state.surahId = newSurahId;
-                const maxVerses = this.getMaxVerseCountForSurah(newSurahId);
-                if (this.dom.ayahInput) {
-                    this.dom.ayahInput.max = String(maxVerses);
-                }
-                if (this.dom.ayahMaxHint) {
-                    this.dom.ayahMaxHint.textContent = `/${maxVerses}`;
-                }
-                if (this.dom.studioVerseInput) {
-                    this.dom.studioVerseInput.max = String(maxVerses);
-                }
-                return newSurahId;
-            };
-
-            this.dom.surahSelect.addEventListener("change", syncSurahFilterState);
-            this.dom.surahSelect.addEventListener("input", syncSurahFilterState);
-
-            const commitTypedVerse = (e) => {
-                if (e && typeof e.preventDefault === "function") {
-                    e.preventDefault();
-                }
-                const selectedSurahId = syncSurahFilterState();
-                const rawStr = this.dom.ayahInput ? String(this.dom.ayahInput.value || "").trim() : "";
-                const rawVal = parseInt(rawStr, 10);
-                const maxVerses = this.getMaxVerseCountForSurah(selectedSurahId);
-                const targetVerse = (!Number.isNaN(rawVal) && rawVal >= 1)
-                    ? Math.min(maxVerses, rawVal)
-                    : (this.state.activeVerseNum || 1);
-                if (this.dom.ayahInput) {
-                    this.dom.ayahInput.value = String(targetVerse);
-                }
-                this.state.surahId = selectedSurahId;
-                this.state.activeVerseNum = targetVerse;
+            this.dom.surahSelect.addEventListener("change", (e) => {
+                const nextSurahId = parseInt(e.target.value, 10);
+                if (!nextSurahId) return;
+                this.state.surahId = nextSurahId;
+                this.state.activeVerseNum = 1;
                 this.renderSurah();
-                this.focusVerse(selectedSurahId, targetVerse, true);
-            };
+                this.focusVerse(nextSurahId, 1, { recordHistory: true, smooth: true });
+            });
 
             this.dom.ayahInput.addEventListener("keydown", (e) => {
-                if (e.key === "Enter" || e.keyCode === 13) {
-                    commitTypedVerse(e);
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    this.handleAyahJumpSubmit();
                 }
             });
-            this.dom.btnAyahGo.addEventListener("click", commitTypedVerse);
-            this.dom.btnAyahGo.addEventListener("touchend", (e) => {
+
+            this.dom.btnAyahGo.addEventListener("click", (e) => {
                 e.preventDefault();
-                commitTypedVerse(e);
-            }, { passive: false });
-
-            document.querySelectorAll("[data-notes-h]").forEach(btn => {
-                btn.addEventListener("click", () => {
-                    this.applyNotesHeightPreset(btn.getAttribute("data-notes-h"));
-                });
+                this.handleAyahJumpSubmit();
             });
 
-            document.querySelectorAll("[data-lang-set]").forEach(btn => {
-                btn.addEventListener("click", (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    const nextLang = btn.getAttribute("data-lang-set");
-                    if (nextLang) {
-                        this.applyLanguage(nextLang, true);
-                    }
-                });
+            this.dom.btnToggleMobileMenu.addEventListener("click", () => {
+                const collapsed = this.dom.mobileCollapsibleBar.classList.toggle("collapsed");
+                this.dom.btnToggleMobileMenu.setAttribute("aria-expanded", String(!collapsed));
+                this.dom.uiMobileMenuToggle.textContent = collapsed ? "▼" : "▲";
             });
 
-            document.querySelectorAll("[data-theme-set]").forEach(btn => {
-                btn.addEventListener("click", (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    const nextTheme = btn.getAttribute("data-theme-set");
-                    if (nextTheme) {
-                        this.applyTheme(nextTheme);
-                    }
-                });
+            this.dom.btnToggleFooter.addEventListener("click", () => {
+                const collapsed = this.dom.footerCollapsibleContent.classList.toggle("collapsed");
+                this.dom.btnToggleFooter.setAttribute("aria-expanded", String(!collapsed));
+                this.dom.uiFooterToggle.textContent = collapsed ? "▼" : "▲";
             });
-            window.addEventListener("resize", () => this.applyMobileColumnFilter());
 
-            this.dom.btnNavBack.addEventListener("click", () => this.navigateHistory(-1));
-            this.dom.btnNavForward.addEventListener("click", () => this.navigateHistory(1));
+            this.dom.translationSelect.addEventListener("change", (e) => {
+                this.state.trackId = e.target.value;
+                localStorage.setItem("alkitab_track", this.state.trackId);
+                this.dom.studioTrackSelect.value = this.state.trackId;
+                const targetSurahId = this.state.surahId;
+                const targetVerseNum = this.state.activeVerseNum;
+                this.renderSurah();
+                this.focusVerse(targetSurahId, targetVerseNum, { recordHistory: false, smooth: false });
+            });
 
             this.dom.btnOpenSearch.addEventListener("click", () => this.openSearchModal());
-            this.dom.btnToggleMobileMenu.addEventListener("click", () => {
-                const isCollapsed = this.dom.mobileCollapsibleBar.classList.toggle("collapsed");
-                this.dom.btnToggleMobileMenu.setAttribute("aria-expanded", String(!isCollapsed));
-                this.dom.uiMobileMenuToggle.textContent = isCollapsed ? "▼" : "▲";
-            });
-            this.dom.btnToggleFooter.addEventListener("click", () => {
-                const isCollapsed = this.dom.footerCollapsibleContent.classList.toggle("collapsed");
-                this.dom.btnToggleFooter.setAttribute("aria-expanded", String(!isCollapsed));
-                this.dom.uiFooterToggle.textContent = isCollapsed ? "▼" : "▲";
-            });
-            this.dom.btnCloseSearch.addEventListener("click", () => this.dom.searchModal.classList.add("hidden"));
-            this.dom.searchModal.addEventListener("click", (e) => {
-                if (e.target === this.dom.searchModal) this.dom.searchModal.classList.add("hidden");
-            });
-            this.dom.searchInput.addEventListener("input", () => this.runSearch());
-            [this.dom.chkSearchArabic, this.dom.chkSearchTranslation, this.dom.chkSearchNotes, this.dom.chkSearchAllTracks].forEach(chk => {
-                chk.addEventListener("change", () => this.runSearch());
-            });
+            this.dom.btnCloseSearch.addEventListener("click", () => this.closeSearchModal());
+            this.dom.searchInput.addEventListener("input", (e) => this.runSearch(e.target.value));
+            [this.dom.chkSearchArabic, this.dom.chkSearchTranslation, this.dom.chkSearchNotes, this.dom.chkSearchAllTracks]
+                .forEach(chk => chk.addEventListener("change", () => this.runSearch(this.dom.searchInput.value)));
 
-            this.dom.btnOpenStudio.addEventListener("click", () => this.openStudioModal());
-            this.dom.btnCloseStudio.addEventListener("click", () => this.dom.studioModal.classList.add("hidden"));
-            this.dom.btnCloseStudioFooter.addEventListener("click", () => this.dom.studioModal.classList.add("hidden"));
-            this.dom.studioModal.addEventListener("click", (e) => {
-                if (e.target === this.dom.studioModal) this.dom.studioModal.classList.add("hidden");
-            });
-
-            this.dom.btnScaffoldSurah.addEventListener("click", () => {
-                const id = parseInt(this.dom.allSurahCatalogSelect.value, 10);
-                this.scaffoldSurahById(id, false);
-            });
-            this.dom.btnScaffoldAll114.addEventListener("click", () => this.scaffoldAll114Surahs());
-            this.dom.btnCloneSuleymaniyeToCustom.addEventListener("click", () => this.cloneSuleymaniyeToCustom());
-            this.dom.btnClearVerseEdits.addEventListener("click", () => this.clearVerseFromStudioForm());
+            this.dom.btnOpenStudio.addEventListener("click", () => this.openStudioForVerse(this.state.surahId, this.state.activeVerseNum));
+            this.dom.btnCloseStudio.addEventListener("click", () => this.closeStudioModal());
+            this.dom.btnCloseStudioFooter.addEventListener("click", () => this.closeStudioModal());
 
             this.dom.studioSurahSelect.addEventListener("change", () => {
-                const sId = parseInt(this.dom.studioSurahSelect.value, 10);
-                this.syncStudioVerseInput(sId, 1);
-                this.loadVerseIntoStudioForm();
+                const newSid = parseInt(this.dom.studioSurahSelect.value, 10) || 1;
+                const maxV = this.getMaxVerseCountForSurah(newSid);
+                this.dom.studioVerseInput.max = String(maxV);
+                if (parseInt(this.dom.studioVerseInput.value, 10) > maxV) {
+                    this.dom.studioVerseInput.value = "1";
+                }
+                this.loadVerseIntoStudio();
             });
-            this.dom.studioVerseInput.addEventListener("input", () => this.loadVerseIntoStudioForm());
-            this.dom.studioVerseInput.addEventListener("change", () => this.loadVerseIntoStudioForm());
-            this.dom.studioTrackSelect.addEventListener("change", () => this.loadVerseIntoStudioForm());
-            this.dom.btnSaveCustomVerse.addEventListener("click", () => this.saveVerseFromStudioForm());
-
-            this.dom.btnSaveRemoteUrl.addEventListener("click", async () => {
-                const defaultFile = `./${this.getDefaultJsonFilename(this.state.lang)}`;
-                const url = this.dom.remoteJsonUrlInput.value.trim() || defaultFile;
-                this.state.remoteJsonUrl = url;
-                localStorage.setItem(`alkitab_remote_json_url_${this.state.lang}`, url);
-                const ok = await this.tryLoadExternalJson(url);
-                this.showToast(
-                    ok
-                        ? (this.state.lang === "tr" ? `Bağlandı ve çekildi: ${url}` : `Linked & fetched: ${url}`)
-                        : (this.state.lang === "tr" ? `Kaynak çekilemedi: ${url}` : `Could not fetch: ${url}`)
-                );
+            this.dom.studioVerseInput.addEventListener("change", () => this.loadVerseIntoStudio());
+            this.dom.studioVerseInput.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    this.loadVerseIntoStudio();
+                }
             });
+            this.dom.studioTrackSelect.addEventListener("change", () => this.loadVerseIntoStudio());
 
+            this.dom.btnSaveCustomVerse.addEventListener("click", () => this.saveVerseFromStudio());
+            this.dom.btnClearVerseEdits.addEventListener("click", () => this.clearCurrentVerseEdits());
+            this.dom.btnCloneSuleymaniyeToCustom.addEventListener("click", () => this.cloneSuleymaniyeToCustom());
+
+            this.dom.btnDownloadJson.addEventListener("click", () => this.downloadCurrentJson());
             this.dom.btnCopyJsonExport.addEventListener("click", () => {
-                this.copyStringToClipboard(JSON.stringify(this.db, null, 2));
-                this.showToast(
-                    this.state.lang === "tr"
-                        ? `${this.getDefaultJsonFilename(this.state.lang)} panoya kopyalandı.`
-                        : `Copied ${this.getDefaultJsonFilename(this.state.lang)} to clipboard.`
+                this.copyTextToClipboard(
+                    JSON.stringify(this.db, null, 2),
+                    this.state.lang === "en" ? "JSON copied to clipboard." : "JSON panoya kopyalandı."
                 );
             });
-            this.dom.btnDownloadJson.addEventListener("click", () => this.downloadJsonFile());
             this.dom.btnExportMyNotes.addEventListener("click", () => this.exportPersonalNotesJson());
             this.dom.fileImportMyNotes.addEventListener("change", (e) => {
                 if (e.target.files && e.target.files[0]) {
                     this.importPersonalNotesJson(e.target.files[0]);
+                    e.target.value = "";
                 }
             });
             this.dom.fileImportJson.addEventListener("change", (e) => {
                 if (e.target.files && e.target.files[0]) {
-                    this.importJsonFile(e.target.files[0]);
+                    this.importFullDatabaseJson(e.target.files[0]);
+                    e.target.value = "";
                 }
             });
 
-            this.dom.btnResetLocalOverrides.addEventListener("click", async () => {
-                localStorage.removeItem(this.getStorageOverrideKey(this.state.lang));
-                if (this.state.lang === "tr") {
-                    localStorage.removeItem("alkitab_custom_overrides");
-                }
-                const defaultFile = `./${this.getDefaultJsonFilename(this.state.lang)}`;
-                this.state.remoteJsonUrl = defaultFile;
-                localStorage.setItem(`alkitab_remote_json_url_${this.state.lang}`, defaultFile);
-                if (this.dom.remoteJsonUrlInput) {
-                    this.dom.remoteJsonUrlInput.value = defaultFile;
-                }
-                this.db = JSON.parse(JSON.stringify(DEFAULT_QURAN_DB));
-                await this.tryLoadExternalJson();
+            this.dom.btnResetLocalOverrides.addEventListener("click", () => this.syncWithGitJson());
+            this.dom.btnSaveRemoteUrl.addEventListener("click", () => this.linkAndFetchRemoteUrl());
+
+            this.dom.btnScaffoldSurah.addEventListener("click", () => {
+                const chosenId = parseInt(this.dom.allSurahCatalogSelect.value, 10) || 1;
+                this.scaffoldSurah(chosenId);
                 this.populateSurahDropdowns();
-                this.syncStudioVerseInput(this.state.surahId, 1);
-                this.loadVerseIntoStudioForm();
-                this.refreshJsonPreview();
                 this.renderSurah();
-                this.showToast(
-                    this.state.lang === "tr"
-                        ? `Git JSON ile eşitlendi (${this.getDefaultJsonFilename(this.state.lang)}).`
-                        : `Synced with Git JSON (${this.getDefaultJsonFilename(this.state.lang)}).`
-                );
+                this.refreshJsonPreview();
+                this.showToast(this.state.lang === "en" ? `Scaffolded Surah ${chosenId}.` : `${chosenId}. sure şablonlandı.`);
             });
+            this.dom.btnScaffoldAll114.addEventListener("click", () => this.scaffoldAll114Surahs());
+
+            this.dom.btnFontDec.addEventListener("click", () => this.applyFontScale(this.state.fontScale - 10));
+            this.dom.btnFontInc.addEventListener("click", () => this.applyFontScale(this.state.fontScale + 10));
+
+            document.querySelectorAll("#mobileTabGroup [data-tab]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    this.state.mobileTab = btn.getAttribute("data-tab") || "all";
+                    document.querySelectorAll("#mobileTabGroup [data-tab]").forEach(b => b.classList.remove("active"));
+                    btn.classList.add("active");
+                    this.applyMobileTabVisibility();
+                });
+            });
+
+            document.querySelectorAll("#notesHeightGroup [data-notes-h]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    this.applyNotesHeightPreset(btn.getAttribute("data-notes-h") || "220px");
+                });
+            });
+
+            document.querySelectorAll("#langGroup [data-lang-set]").forEach(btn => {
+                btn.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    const chosenLang = btn.getAttribute("data-lang-set") || "tr";
+                    this.applyLanguage(chosenLang, true);
+                    this.tryLoadExternalJson();
+                });
+            });
+
+            document.querySelectorAll("#themeGroup [data-theme-set]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    this.applyTheme(btn.getAttribute("data-theme-set") || "light");
+                });
+            });
+
+            this.dom.btnNavBack.addEventListener("click", () => this.navigateHistory(-1));
+            this.dom.btnNavForward.addEventListener("click", () => this.navigateHistory(1));
 
             this.dom.btnOpenGuide.addEventListener("click", () => this.openInfoModal("guide"));
             this.dom.btnOpenPrivacy.addEventListener("click", () => this.openInfoModal("privacy"));
-            this.dom.btnCloseInfo.addEventListener("click", () => this.dom.infoModal.classList.add("hidden"));
-            this.dom.btnCloseInfoBtn.addEventListener("click", () => this.dom.infoModal.classList.add("hidden"));
-            this.dom.toastCloseBtn.addEventListener("click", () => this.dom.toastBanner.classList.add("hidden"));
+            this.dom.btnCloseInfo.addEventListener("click", () => this.closeInfoModal());
+            this.dom.btnCloseInfoBtn.addEventListener("click", () => this.closeInfoModal());
+
+            this.dom.toastCloseBtn.addEventListener("click", () => this.hideToast());
+
+            [this.dom.searchModal, this.dom.studioModal, this.dom.infoModal].forEach(backdrop => {
+                backdrop.addEventListener("click", (e) => {
+                    if (e.target === backdrop) {
+                        backdrop.classList.add("hidden");
+                    }
+                });
+            });
 
             document.addEventListener("keydown", (e) => {
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
                     e.preventDefault();
                     this.openSearchModal();
                 } else if (e.key === "Escape") {
-                    this.dom.searchModal.classList.add("hidden");
-                    this.dom.studioModal.classList.add("hidden");
-                    this.dom.infoModal.classList.add("hidden");
+                    if (!this.dom.searchModal.classList.contains("hidden")) this.closeSearchModal();
+                    if (!this.dom.studioModal.classList.contains("hidden")) this.closeStudioModal();
+                    if (!this.dom.infoModal.classList.contains("hidden")) this.closeInfoModal();
                 }
             });
+
+            window.addEventListener("resize", () => this.applyMobileTabVisibility());
         }
     }
 
     function registerInlineServiceWorker() {
         if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
-        const swLines = [
-            'const CACHE_NAME = "alkitab-pwa-v1";',
-            'self.addEventListener("install", function (e) { e.waitUntil(self.skipWaiting()); });',
-            'self.addEventListener("activate", function (e) { e.waitUntil(self.clients.claim()); });',
-            'self.addEventListener("fetch", function (e) {',
-            '  if (e.request.method !== "GET") return;',
-            '  e.respondWith(',
-            '    fetch(e.request).then(function (resp) {',
-            '      const clone = resp.clone();',
-            '      caches.open(CACHE_NAME).then(function (cache) { cache.put(e.request, clone); });',
-            '      return resp;',
-            '    }).catch(function () { return caches.match(e.request); })',
-            '  );',
-            '});'
-        ];
-        try {
-            const blob = new Blob([swLines.join("\n")], { type: "application/javascript" });
-            const swUrl = URL.createObjectURL(blob);
-            navigator.serviceWorker.register(swUrl).catch(function () {});
-        } catch (err) {
-            // Ignored in sandboxed frames
-        }
+        const swCode = `
+            const CACHE_NAME = "alkitab-quran-pwa-v1";
+            self.addEventListener("install", (event) => {
+                self.skipWaiting();
+            });
+            self.addEventListener("activate", (event) => {
+                event.waitUntil(
+                    caches.keys().then((keys) =>
+                        Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+                    )
+                );
+                self.clients.claim();
+            });
+            self.addEventListener("fetch", (event) => {
+                if (event.request.method !== "GET") return;
+                event.respondWith(
+                    fetch(event.request)
+                        .then((response) => {
+                            const copy = response.clone();
+                            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+                            return response;
+                        })
+                        .catch(() => caches.match(event.request))
+                );
+            });
+        `;
+        const blob = new Blob([swCode], { type: "application/javascript" });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
     }
 
     document.addEventListener("DOMContentLoaded", function () {
