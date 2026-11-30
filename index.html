@@ -7,12 +7,12 @@
     <meta name="theme-color" content="#047857">
     <title>Al-Kitāb | Kur'an Okuma ve Araştırma Platformu</title>
 
-    <!-- Inline PWA Manifest via Data URI (Zero external manifest file needed) -->
-    <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Al-Kitab%20Quran%20Research%22%2C%22short_name%22%3A%22Al-Kitab%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23ffffff%22%2C%22theme_color%22%3A%22%23047857%22%7D">
+    <!-- Inline PWA Manifest via Data URI -->
+    <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Al-Kitab%20Quran%20Research%22%2C%22short_name%22%3A%22Al-Kitab%22%2C%22start_url%3A%22.%2F%22%2C%22display%3A%22standalone%22%2C%22background_color%3A%22%23ffffff%22%2C%22theme_color%3A%22%23047857%22%7D">
 
     <style>
         /* ==========================================================================
-           1. DESIGN TOKENS & THEMES (Light, Sepia, Dark) - Zero External CSS
+           1. DESIGN TOKENS & THEMES (Light, Sepia, Dark)
            ========================================================================== */
         :root, [data-theme="light"] {
             --bg-app: #f8fafc;
@@ -116,7 +116,6 @@
             width: 100%;
         }
 
-        /* Crisp Offline Arabic Font Stack */
         .arabic-text {
             font-family: "Amiri", "Scheherazade New", "Traditional Arabic", "Geeza Pro", "Noto Naskh Arabic", "Arabic Typesetting", serif;
             direction: rtl;
@@ -127,7 +126,7 @@
         }
 
         /* ==========================================================================
-           3. STICKY ONE-LINE / COMPACT HEADER TOOLBAR
+           3. RESPONSIVE HEADER TOOLBAR (Never clips on Full Desktop, Tablet, Mobile)
            ========================================================================== */
         .app-header {
             flex: none;
@@ -140,65 +139,120 @@
         }
 
         .header-inner {
-            max-width: 1440px;
+            max-width: 1560px;
             margin: 0 auto;
-            padding: 0.55rem 1rem;
+            padding: 0.42rem 0.75rem;
             display: flex;
+            flex-direction: row;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 0.5rem;
+            gap: 0.35rem 0.55rem;
         }
 
         .brand {
             display: flex;
             align-items: center;
-            gap: 0.6rem;
+            gap: 0.45rem;
+            flex-shrink: 0;
+        }
+
+        .header-menu-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            justify-content: center;
+            gap: 0.28rem;
+            margin-left: 0;
+            flex: 1 1 560px;
+            min-width: 0;
+        }
+
+        .header-line-top,
+        .header-line-bottom {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.28rem;
+            min-width: 0;
+            width: 100%;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-shrink: 0;
+        }
+
+        .header-menu-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 0.28rem;
+            margin-left: auto;
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .header-line-top,
+        .header-line-bottom {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.28rem;
+            min-width: 0;
+            max-width: 100%;
         }
 
         .brand-logo {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
             background-color: var(--accent);
             color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 700;
-            font-size: 1.15rem;
+            font-size: 1rem;
             flex-shrink: 0;
         }
 
         .brand-text h1 {
-            font-size: 1rem;
+            font-size: 0.92rem;
             font-weight: 700;
             color: var(--accent-text);
             line-height: 1.1;
+            white-space: nowrap;
         }
 
         .brand-text span {
-            font-size: 0.7rem;
+            font-size: 0.65rem;
             color: var(--text-muted);
             display: block;
+            white-space: nowrap;
         }
 
         .filter-bar {
             display: flex;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
             align-items: center;
-            gap: 0.45rem;
-            flex: 1;
-            justify-content: center;
+            gap: 0.28rem;
+            flex: 1 1 auto;
+            min-width: 0;
         }
 
         .control-select, .control-input {
             background-color: var(--bg-surface-alt);
             color: var(--text-primary);
             border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 0.4rem 0.65rem;
-            font-size: 0.82rem;
+            border-radius: 7px;
+            padding: 0.3rem 0.45rem;
+            font-size: 0.76rem;
             font-weight: 500;
             outline: none;
             transition: border-color 0.15s;
@@ -209,13 +263,15 @@
         }
 
         .surah-select {
-            min-width: 165px;
-            max-width: 220px;
+            min-width: 88px;
+            max-width: none;
+            flex: 1 1 135px;
         }
 
         .translation-select {
-            min-width: 160px;
-            max-width: 220px;
+            min-width: 88px;
+            max-width: none;
+            flex: 1 1 135px;
             border-color: var(--accent-border);
             background-color: var(--accent-soft);
             color: var(--accent-text);
@@ -227,44 +283,67 @@
             align-items: center;
             background-color: var(--bg-surface-alt);
             border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 2px 4px;
-            gap: 4px;
+            border-radius: 7px;
+            padding: 1px 5px;
+            gap: 3px;
+            flex-shrink: 0;
+        }
+
+        .ayah-jump-group:focus-within {
+            border-color: var(--accent);
         }
 
         .ayah-jump-group label {
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             color: var(--text-muted);
-            padding-left: 4px;
+            padding-left: 2px;
             font-weight: 600;
+            white-space: nowrap;
         }
 
-        .ayah-jump-group input {
-            width: 46px;
+        .ayah-type-input {
             border: none;
             background: transparent;
             color: var(--text-primary);
-            text-align: center;
-            font-size: 0.82rem;
-            font-weight: 600;
+            font-size: 0.78rem;
+            font-weight: 700;
             outline: none;
+            padding: 0.2rem 0.2rem;
+            width: 52px;
+            text-align: center;
+            -moz-appearance: textfield;
+        }
+
+        .ayah-type-input::-webkit-outer-spin-button,
+        .ayah-type-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .ayah-count-hint {
+            font-size: 0.66rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            padding-right: 2px;
         }
 
         .btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 0.35rem;
+            gap: 0.25rem;
             border: 1px solid var(--border-color);
             background-color: var(--bg-surface-alt);
             color: var(--text-primary);
-            border-radius: 8px;
-            padding: 0.4rem 0.65rem;
-            font-size: 0.8rem;
+            border-radius: 7px;
+            padding: 0.3rem 0.5rem;
+            font-size: 0.74rem;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.15s ease;
             user-select: none;
+            white-space: nowrap;
+            flex-shrink: 0;
         }
 
         .btn:hover {
@@ -290,42 +369,57 @@
         }
 
         .btn-xs {
-            padding: 0.25rem 0.5rem;
-            font-size: 0.74rem;
+            padding: 0.2rem 0.45rem;
+            font-size: 0.71rem;
         }
 
         .kbd-hint {
-            font-size: 0.68rem;
-            padding: 1px 5px;
+            font-size: 0.62rem;
+            padding: 1px 4px;
             border-radius: 4px;
             background-color: rgba(0, 0, 0, 0.08);
             font-family: monospace;
         }
 
+        .mobile-menu-toggle {
+            display: none;
+        }
+
+        .mobile-collapsible-bar {
+            display: contents;
+        }
+
         .toolbar-right {
             display: flex;
+            flex-wrap: nowrap;
             align-items: center;
-            gap: 0.4rem;
+            gap: 0.28rem;
+            margin-left: auto;
+            flex: 1 1 auto;
+            justify-content: flex-end;
+            min-width: 0;
         }
 
         .segmented-group {
             display: inline-flex;
             background-color: var(--bg-surface-alt);
             border: 1px solid var(--border-color);
-            border-radius: 8px;
-            padding: 2px;
+            border-radius: 7px;
+            padding: 1.5px;
+            flex-shrink: 0;
         }
 
         .segmented-btn {
             border: none;
             background: transparent;
             color: var(--text-muted);
-            padding: 0.25rem 0.5rem;
-            font-size: 0.74rem;
+            padding: 0.2rem 0.36rem;
+            font-size: 0.68rem;
             font-weight: 600;
-            border-radius: 6px;
+            border-radius: 5px;
             cursor: pointer;
             transition: all 0.15s;
+            white-space: nowrap;
         }
 
         .segmented-btn.active {
@@ -348,33 +442,45 @@
             flex: none;
             background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
             color: #ffffff;
-            padding: 0.75rem 1.25rem;
+            padding: 0.6rem 1.15rem;
         }
 
         .surah-banner-inner {
             max-width: 1440px;
             margin: 0 auto;
-            display: flex;
-            flex-wrap: wrap;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
             align-items: center;
-            justify-content: space-between;
-            gap: 0.75rem;
+            gap: 0.6rem;
+        }
+
+        .surah-banner-meta {
+            display: block;
+            justify-self: start;
+            min-width: 0;
         }
 
         .surah-banner h2 {
-            font-size: 1.15rem;
+            font-size: 1.08rem;
             font-weight: 700;
         }
 
         .surah-banner p {
-            font-size: 0.76rem;
+            font-size: 0.74rem;
             opacity: 0.9;
             margin-top: 2px;
         }
 
+        .nav-history-bar {
+            grid-column: 2;
+            justify-self: center;
+        }
+
         .bismillah-header {
+            display: block;
+            justify-self: end;
             font-family: "Amiri", "Traditional Arabic", serif;
-            font-size: 1.55rem;
+            font-size: 1.45rem;
             letter-spacing: 1px;
         }
 
@@ -393,12 +499,12 @@
             display: grid;
             grid-template-columns: repeat(12, 1fr);
             gap: 1rem;
-            padding: 0.6rem 1rem;
+            padding: 0.55rem 1rem;
             background-color: var(--bg-surface);
             border: 1px solid var(--border-color);
             border-radius: 10px;
             margin-bottom: 0.75rem;
-            font-size: 0.72rem;
+            font-size: 0.7rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.04em;
@@ -419,7 +525,6 @@
             gap: 0.85rem;
         }
 
-        /* Verse Row (3 Sections) */
         .verse-card {
             display: grid;
             grid-template-columns: repeat(12, 1fr);
@@ -451,7 +556,6 @@
             100% { box-shadow: var(--shadow-sm); }
         }
 
-        /* Section 1: Arabic */
         .sec-arabic {
             grid-column: span 4;
             display: flex;
@@ -490,7 +594,6 @@
             gap: 0.35rem;
         }
 
-        /* Section 2: Translation with Inline Superscript Footnotes */
         .sec-translation {
             grid-column: span 4;
             border-left: 1px solid var(--border-color);
@@ -517,7 +620,6 @@
             color: var(--text-primary);
         }
 
-        /* Inline Footnote Reference Pill ([1], [2]) */
         .fn-ref {
             display: inline-flex;
             align-items: center;
@@ -543,7 +645,6 @@
             transform: translateY(-1px);
         }
 
-        /* Interactive Verse Cross-Reference Pill ([Rum 30:30], [30:30]) */
         .verse-xref {
             display: inline-flex;
             align-items: center;
@@ -568,7 +669,6 @@
             transform: translateY(-1px);
         }
 
-        /* Section 3: Fixed-Height, Smooth-Scrolling & Resizable Boxes (All 3 Columns) */
         .sec-notes {
             grid-column: span 4;
             border-left: 1px solid var(--border-color);
@@ -623,7 +723,7 @@
             border: 1px solid var(--border-note);
             border-radius: 8px;
             padding: 0.55rem 0.7rem;
-            font-size: 0.8rem;
+            font-size: 0.85em;
             line-height: 1.55;
             color: var(--text-secondary);
             transition: all 0.2s ease;
@@ -655,10 +755,10 @@
             padding: 0.5rem 0;
         }
 
-        /* Cross-Reference Navigation History Bar & Toast */
         .nav-history-bar {
             display: flex;
             align-items: center;
+            justify-content: center;
             gap: 0.45rem;
             background-color: rgba(0, 0, 0, 0.22);
             border: 1px solid rgba(255, 255, 255, 0.25);
@@ -668,7 +768,7 @@
         }
 
         .nav-history-bar.hidden {
-            display: none;
+            display: flex;
         }
 
         .nav-hist-btn {
@@ -704,7 +804,7 @@
             align-items: center;
             gap: 0.65rem;
             font-size: 0.8rem;
-            max-width: 420px;
+            max-width: 440px;
         }
 
         .toast-banner.hidden {
@@ -734,11 +834,32 @@
             gap: 0.5rem;
         }
 
+        .footer-toggle-btn {
+            display: none;
+        }
+
+        .footer-collapsible-content {
+            display: contents;
+        }
+
         .footer-links {
             display: flex;
             align-items: center;
             gap: 0.65rem;
             flex-wrap: wrap;
+        }
+
+        .footer-meta-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.65rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-status-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
         }
 
         .footer-link {
@@ -775,7 +896,7 @@
         }
 
         /* ==========================================================================
-           6. MODALS (Extended Search Pop-Up & Custom Note/JSON Studio)
+           6. MODALS (Extended Search Pop-Up & Structured Note/JSON Studio)
            ========================================================================== */
         .modal-backdrop {
             position: fixed;
@@ -807,7 +928,7 @@
         }
 
         .modal-dialog-md {
-            max-width: 660px;
+            max-width: 700px;
         }
 
         .modal-header {
@@ -865,7 +986,7 @@
             padding: 1rem 1.15rem;
             display: flex;
             flex-direction: column;
-            gap: 0.85rem;
+            gap: 0.9rem;
         }
 
         .modal-footer {
@@ -879,7 +1000,51 @@
             color: var(--text-muted);
         }
 
-        /* Full Search Result Card (Shows Arabic + Translation + ALL Numbered Notes) */
+        .studio-section-card {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 0.85rem 0.95rem;
+            background-color: var(--bg-surface);
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .studio-section-card.primary-card {
+            border-color: var(--accent-border);
+            background-color: var(--accent-soft);
+        }
+
+        .studio-section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .studio-section-title {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--accent-text);
+        }
+
+        .studio-section-badge {
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background-color: var(--bg-surface);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .studio-help-note {
+            font-size: 0.74rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
         .search-card {
             border: 1px solid var(--border-color);
             border-radius: 10px;
@@ -952,29 +1117,28 @@
             font-weight: 700;
         }
 
-        /* Form Elements inside Custom Note/Translation Modal */
         .form-group {
             display: flex;
             flex-direction: column;
-            gap: 0.35rem;
+            gap: 0.3rem;
         }
 
         .form-label {
-            font-size: 0.78rem;
+            font-size: 0.76rem;
             font-weight: 700;
             color: var(--text-secondary);
         }
 
         .form-textarea {
             width: 100%;
-            min-height: 85px;
-            background-color: var(--bg-surface-alt);
+            min-height: 78px;
+            background-color: var(--bg-surface);
             color: var(--text-primary);
             border: 1px solid var(--border-color);
             border-radius: 8px;
-            padding: 0.6rem;
+            padding: 0.55rem 0.65rem;
             font-family: inherit;
-            font-size: 0.84rem;
+            font-size: 0.82rem;
             line-height: 1.5;
             resize: vertical;
         }
@@ -982,21 +1146,233 @@
         .code-preview {
             background-color: #0f172a;
             color: #e2e8f0;
-            padding: 0.75rem;
+            padding: 0.7rem;
             border-radius: 8px;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            font-size: 0.75rem;
+            font-size: 0.73rem;
             overflow-x: auto;
             white-space: pre-wrap;
-            max-height: 220px;
+            max-height: 190px;
         }
 
         /* ==========================================================================
-           7. RESPONSIVE ADAPTATIONS (Mobile & Tablet)
+           7. RESPONSIVE ADAPTATIONS (Mobile, Tablet & Wide Desktop)
            ========================================================================== */
         .mobile-only { display: none; }
 
+        @media (max-width: 1180px) {
+            .header-inner {
+                padding: 0.42rem 0.55rem;
+                gap: 0.3rem 0.4rem;
+            }
+            .surah-select {
+                min-width: 82px;
+                max-width: 120px;
+            }
+            .translation-select {
+                min-width: 82px;
+                max-width: 120px;
+            }
+            .btn {
+                padding: 0.28rem 0.4rem;
+                font-size: 0.7rem;
+            }
+            .segmented-btn {
+                padding: 0.18rem 0.28rem;
+                font-size: 0.64rem;
+            }
+            .ayah-type-input {
+                width: 42px;
+                font-size: 0.72rem;
+            }
+        }
+
         @media (max-width: 960px) {
+            .header-inner {
+                flex-direction: row;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0.36rem 0.5rem;
+                gap: 0.25rem 0.35rem;
+            }
+            .brand {
+                justify-content: flex-start;
+                gap: 0.35rem;
+                width: fit-content;
+            }
+            .brand-logo {
+                width: 26px;
+                height: 26px;
+                font-size: 0.88rem;
+            }
+            .brand-text h1 {
+                font-size: 0.82rem;
+            }
+            .brand-text span {
+                font-size: 0.58rem;
+            }
+            .header-menu-stack {
+                flex: 1 1 260px;
+                gap: 0.22rem;
+            }
+            .header-line-top,
+            .header-line-bottom {
+                gap: 0.22rem;
+            }
+            .filter-bar {
+                width: auto;
+                flex: 1 1 auto;
+                justify-content: flex-end;
+                gap: 0.2rem;
+            }
+            .mobile-menu-toggle {
+                display: none;
+            }
+            .mobile-collapsible-bar {
+                display: contents;
+            }
+            .surah-select, .translation-select {
+                min-width: 68px;
+                flex: 1 1 105px;
+                max-width: none;
+                font-size: 0.68rem;
+                padding: 0.22rem 0.3rem;
+            }
+            .ayah-jump-group {
+                padding: 1px 3px;
+                gap: 2px;
+            }
+            .ayah-jump-group label {
+                font-size: 0.62rem;
+            }
+            .ayah-type-input {
+                width: 34px;
+                font-size: 0.68rem;
+            }
+            .ayah-count-hint {
+                font-size: 0.58rem;
+            }
+            .btn {
+                padding: 0.22rem 0.34rem;
+                font-size: 0.66rem;
+                gap: 0.15rem;
+            }
+            .segmented-group {
+                padding: 1px;
+                flex: 1 1 auto;
+                justify-content: center;
+            }
+            .segmented-btn {
+                padding: 0.16rem 0.24rem;
+                font-size: 0.6rem;
+                flex: 1 1 auto;
+                text-align: center;
+            }
+            .toolbar-right {
+                width: 100%;
+                margin-left: 0;
+                justify-content: space-between;
+                gap: 0.22rem;
+            }
+            .surah-banner-inner {
+                display: grid;
+                grid-template-columns: 1fr auto 1fr;
+                align-items: center;
+                gap: 0.4rem;
+            }
+            .surah-banner-meta {
+                display: block;
+                justify-self: start;
+            }
+            .nav-history-bar {
+                grid-column: 2;
+                justify-self: center;
+            }
+            .bismillah-header {
+                display: block;
+                justify-self: end;
+            }
+            .brand {
+                justify-content: flex-start;
+                gap: 0.3rem;
+                width: fit-content;
+            }
+            .brand-logo {
+                width: 26px;
+                height: 26px;
+                font-size: 0.88rem;
+            }
+            .brand-text h1 {
+                font-size: 0.82rem;
+            }
+            .brand-text span {
+                font-size: 0.56rem;
+            }
+            .header-menu-stack {
+                gap: 0.22rem;
+            }
+            .header-line-top,
+            .header-line-bottom {
+                gap: 0.2rem;
+            }
+            .filter-bar {
+                width: auto;
+                flex: 0 1 auto;
+                justify-content: flex-end;
+                gap: 0.2rem;
+            }
+            .mobile-menu-toggle {
+                display: none;
+            }
+            .mobile-collapsible-bar {
+                display: contents;
+            }
+            .surah-select, .translation-select {
+                min-width: 68px;
+                flex: 0 1 102px;
+                max-width: 112px;
+                font-size: 0.68rem;
+                padding: 0.22rem 0.3rem;
+            }
+            .ayah-jump-group {
+                padding: 1px 3px;
+                gap: 2px;
+            }
+            .ayah-jump-group label {
+                font-size: 0.62rem;
+            }
+            .ayah-type-input {
+                width: 34px;
+                font-size: 0.68rem;
+            }
+            .ayah-count-hint {
+                font-size: 0.58rem;
+            }
+            .btn {
+                padding: 0.22rem 0.32rem;
+                font-size: 0.66rem;
+                gap: 0.15rem;
+            }
+            .segmented-group {
+                padding: 1px;
+            }
+            .segmented-btn {
+                padding: 0.16rem 0.22rem;
+                font-size: 0.58rem;
+            }
+            .toolbar-right {
+                width: auto;
+                margin-left: 0;
+                justify-content: flex-end;
+                gap: 0.2rem;
+            }
+            .surah-banner-inner {
+                display: grid;
+                grid-template-columns: 1fr auto 1fr;
+                align-items: center;
+                justify-items: center;
+            }
             .columns-header { display: none; }
             .verse-card { grid-template-columns: 1fr; gap: 0.75rem; }
             .sec-arabic, .sec-translation, .sec-notes {
@@ -1008,8 +1384,246 @@
                 border-top: 1px dashed var(--border-color);
                 padding-top: 0.65rem;
             }
-            .mobile-only { display: inline-flex; }
-            .hide-mobile { display: none !important; }
+            .mobile-only { display: none !important; }
+            .hide-mobile { display: inline-flex !important; }
+            .footer-inner {
+                justify-content: space-between;
+            }
+            .footer-toggle-btn {
+                display: inline-flex;
+                margin-left: auto;
+            }
+            .footer-collapsible-content {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 0.35rem;
+                width: 100%;
+            }
+            .footer-collapsible-content.collapsed {
+                display: none;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .surah-banner {
+                padding: 0.35rem 0.75rem;
+            }
+            .surah-banner-inner {
+                display: grid;
+                grid-template-columns: 1fr auto 1fr;
+                align-items: center;
+                justify-items: center;
+            }
+            .surah-banner-meta,
+            .bismillah-header {
+                display: none !important;
+            }
+            .nav-history-bar {
+                grid-column: 2;
+                justify-self: center;
+            }
+            .header-inner {
+                padding: 0.32rem 0.4rem;
+                gap: 0.22rem 0.28rem;
+            }
+            .brand {
+                justify-content: flex-start;
+                gap: 0.25rem;
+                width: fit-content;
+            }
+            .brand-logo {
+                width: 24px;
+                height: 24px;
+                font-size: 0.82rem;
+                border-radius: 6px;
+            }
+            .brand-text h1 {
+                font-size: 0.76rem;
+            }
+            .brand-text span {
+                display: none;
+            }
+            .header-menu-stack {
+                flex: 1 1 200px;
+                gap: 0.18rem;
+            }
+            .header-line-top,
+            .header-line-bottom {
+                gap: 0.16rem;
+            }
+            .filter-bar {
+                width: auto;
+                flex: 1 1 auto;
+                justify-content: flex-end;
+                gap: 0.16rem;
+            }
+            .mobile-menu-toggle {
+                display: none;
+            }
+            .mobile-collapsible-bar {
+                display: contents;
+            }
+            .surah-select, .translation-select {
+                min-width: 56px;
+                flex: 1 1 82px;
+                max-width: none;
+                font-size: 0.6rem;
+                padding: 0.18rem 0.22rem;
+            }
+            .ayah-jump-group {
+                padding: 0 2px;
+                gap: 1px;
+            }
+            .ayah-jump-group label {
+                display: none;
+            }
+            .ayah-type-input {
+                width: 26px;
+                font-size: 0.62rem;
+                padding: 0.14rem 0.08rem;
+            }
+            .ayah-count-hint {
+                font-size: 0.54rem;
+                padding-right: 1px;
+            }
+            .btn {
+                padding: 0.18rem 0.26rem;
+                font-size: 0.58rem;
+                border-radius: 5px;
+            }
+            .btn-compact-label {
+                display: none;
+            }
+            .segmented-group {
+                padding: 1px;
+                border-radius: 5px;
+                flex: 1 1 auto;
+            }
+            .segmented-btn {
+                padding: 0.14rem 0.18rem;
+                font-size: 0.54rem;
+                border-radius: 4px;
+                flex: 1 1 auto;
+                text-align: center;
+            }
+            .toolbar-right {
+                width: 100%;
+                margin-left: 0;
+                justify-content: space-between;
+                gap: 0.16rem;
+            }
+            .brand {
+                justify-content: flex-start;
+                gap: 0.22rem;
+                width: fit-content;
+            }
+            .brand-logo {
+                width: 22px;
+                height: 22px;
+                font-size: 0.78rem;
+                border-radius: 6px;
+            }
+            .brand-text h1 {
+                font-size: 0.72rem;
+            }
+            .brand-text span {
+                display: none;
+            }
+            .header-menu-stack {
+                gap: 0.18rem;
+            }
+            .header-line-top,
+            .header-line-bottom {
+                gap: 0.14rem;
+            }
+            .filter-bar {
+                width: auto;
+                flex: 0 1 auto;
+                justify-content: flex-end;
+                gap: 0.14rem;
+            }
+            .mobile-menu-toggle {
+                display: none;
+            }
+            .mobile-collapsible-bar {
+                display: contents;
+            }
+            .surah-select, .translation-select {
+                min-width: 54px;
+                flex: 0 1 78px;
+                max-width: 86px;
+                font-size: 0.6rem;
+                padding: 0.18rem 0.2rem;
+            }
+            .ayah-jump-group {
+                padding: 0 2px;
+                gap: 1px;
+            }
+            .ayah-jump-group label {
+                display: none;
+            }
+            .ayah-type-input {
+                width: 26px;
+                font-size: 0.62rem;
+                padding: 0.14rem 0.08rem;
+            }
+            .ayah-count-hint {
+                font-size: 0.52rem;
+                padding-right: 1px;
+            }
+            .btn {
+                padding: 0.18rem 0.24rem;
+                font-size: 0.58rem;
+                border-radius: 5px;
+            }
+            .btn-compact-label {
+                display: none;
+            }
+            .segmented-group {
+                padding: 1px;
+                border-radius: 5px;
+            }
+            .segmented-btn {
+                padding: 0.14rem 0.16rem;
+                font-size: 0.52rem;
+                border-radius: 4px;
+            }
+            .toolbar-right {
+                width: auto;
+                margin-left: 0;
+                justify-content: flex-end;
+                gap: 0.14rem;
+            }
+            .footer-inner {
+                flex-direction: row;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.35rem;
+            }
+            .footer-collapsible-content {
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 0.35rem;
+                width: 100%;
+            }
+            .footer-links {
+                width: 100%;
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 0.35rem;
+            }
+            .footer-meta-group {
+                display: none;
+            }
+            .footer-status-group {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-end;
+                gap: 0.35rem;
+                width: 100%;
+            }
         }
     </style>
 </head>
@@ -1017,11 +1631,11 @@
 <div class="app-shell">
 
     <!-- ======================================================================
-         STICKY HEADER (Full Filters, Translation Switcher, Language & Theme)
+         RESPONSIVE HEADER (Two right-aligned lines beside brand on all sizes)
          ====================================================================== -->
     <header class="app-header">
         <div class="header-inner">
-            <!-- Brand -->
+            <!-- Left: Brand -->
             <div class="brand">
                 <div class="brand-logo" aria-hidden="true">ق</div>
                 <div class="brand-text">
@@ -1030,74 +1644,88 @@
                 </div>
             </div>
 
-            <!-- Extended Filters & Translation Selector -->
-            <div class="filter-bar">
-                <!-- Surah Filter -->
-                <select id="surahSelect" class="control-select surah-select" aria-label="Surah Selector"></select>
+            <!-- Right: Two-Line Menu Stack -->
+            <div class="header-menu-stack">
+                <!-- Line 1: Surah Filter, Ayah Filter, Extended Search, Translation Select, Edit Modal -->
+                <div class="header-line-top">
+                    <div class="filter-bar">
+                        <select id="surahSelect" class="control-select surah-select" aria-label="Surah Selector"></select>
 
-                <!-- Ayah Jump -->
-                <div class="ayah-jump-group">
-                    <label for="verseJumpInput" id="uiLabelAyah">Ayet:</label>
-                    <input type="number" id="verseJumpInput" min="1" placeholder="1">
-                    <button type="button" id="btnJumpVerse" class="btn btn-primary btn-xs" title="Ayete Git">→</button>
+                        <div class="ayah-jump-group">
+                            <label for="ayahInput" id="uiLabelAyah">Ayet:</label>
+                            <input
+                                type="number"
+                                id="ayahInput"
+                                class="ayah-type-input"
+                                min="1"
+                                max="286"
+                                value="1"
+                                inputmode="numeric"
+                                aria-label="Type Verse Number"
+                                title="Ayet numarasını yazıp Enter'a basın (ör. 286)"
+                            >
+                            <span id="ayahMaxHint" class="ayah-count-hint">/7</span>
+                        </div>
+
+                        <button type="button" id="btnOpenSearch" class="btn btn-accent-soft" title="Kapsamlı Arama">
+                            <span>🔍</span>
+                            <span id="uiBtnSearch" class="btn-compact-label">Kapsamlı Arama</span>
+                            <span aria-hidden="true">→</span>
+                            <kbd class="kbd-hint hide-mobile">Ctrl+K</kbd>
+                        </button>
+
+                        <button type="button" id="btnToggleMobileMenu" class="btn btn-xs mobile-menu-toggle" aria-expanded="true" aria-controls="mobileCollapsibleBar">
+                            <span id="uiMobileMenuToggle">▲</span>
+                        </button>
+                    </div>
+
+                    <div id="mobileCollapsibleBar" class="mobile-collapsible-bar">
+                        <select id="translationSelect" class="control-select translation-select" aria-label="Translation Source">
+                            <option value="suleymaniye">Süleymaniye Vakfı Meali</option>
+                            <option value="custom">Benim Mealim &amp; Notlarım (Özel)</option>
+                        </select>
+
+                        <button type="button" id="btnOpenStudio" class="btn" title="Not / Meal Ekle">
+                            <span>✎</span>
+                            <span id="uiBtnStudio" class="btn-compact-label">Not / Meal Ekle</span>
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Translation / Source Track Selector -->
-                <select id="translationSelect" class="control-select translation-select" aria-label="Translation Source">
-                    <option value="suleymaniye">Süleymaniye Vakfı Meali</option>
-                    <option value="custom">Benim Mealim &amp; Notlarım (Özel)</option>
-                </select>
+                <!-- Line 2: Text Sizes, Card Sizes, Language Change, Theme -->
+                <div class="header-line-bottom">
+                    <div class="toolbar-right">
+                        <div class="segmented-group" id="fontSizeGroup" title="Yazı Boyutu">
+                            <button type="button" id="btnFontDec" class="segmented-btn" title="Yazıyı Küçült">A-</button>
+                            <span id="fontSizeDisplay" class="segmented-btn" style="cursor:default;">100%</span>
+                            <button type="button" id="btnFontInc" class="segmented-btn" title="Yazıyı Büyüt">A+</button>
+                        </div>
 
-                <!-- Extended Search Pop-Up Button -->
-                <button type="button" id="btnOpenSearch" class="btn btn-accent-soft">
-                    <span>🔍</span>
-                    <span id="uiBtnSearch">Kapsamlı Arama</span>
-                    <kbd class="kbd-hint hide-mobile">Ctrl+K</kbd>
-                </button>
+                        <div class="segmented-group mobile-only" id="mobileTabGroup">
+                            <button type="button" data-tab="all" class="segmented-btn active" id="tabAll">Tümü</button>
+                            <button type="button" data-tab="arabic" class="segmented-btn" id="tabAr">Ar</button>
+                            <button type="button" data-tab="translation" class="segmented-btn" id="tabTr">Meal</button>
+                            <button type="button" data-tab="notes" class="segmented-btn" id="tabNote">Not</button>
+                        </div>
 
-                <!-- Edit Custom Notes / Git JSON Studio Button -->
-                <button type="button" id="btnOpenStudio" class="btn" title="Kendi Meal ve Notlarını Ekle / Git JSON Al">
-                    <span>✎</span>
-                    <span id="uiBtnStudio" class="hide-mobile">Not / Meal Ekle</span>
-                </button>
-            </div>
+                        <div class="segmented-group hide-mobile" id="notesHeightGroup" title="Bölüm Kutusu Yüksekliği (Arapça, Meal ve Notlar — sağ alt köşeden de sürüklenebilir)">
+                            <button type="button" data-notes-h="160px" class="segmented-btn" id="nhCompact">Boy:S</button>
+                            <button type="button" data-notes-h="220px" class="segmented-btn active" id="nhStandard">Boy:M</button>
+                            <button type="button" data-notes-h="380px" class="segmented-btn" id="nhTall">Boy:L</button>
+                            <button type="button" data-notes-h="full" class="segmented-btn" id="nhFull">Tam</button>
+                        </div>
 
-            <!-- Right Controls: Mobile Section Tabs, Font Size, Language Switcher, Theme -->
-            <div class="toolbar-right">
-                <!-- Mobile Column Filter -->
-                <div class="segmented-group mobile-only" id="mobileTabGroup">
-                    <button type="button" data-tab="all" class="segmented-btn active" id="tabAll">Tümü</button>
-                    <button type="button" data-tab="arabic" class="segmented-btn" id="tabAr">Ar</button>
-                    <button type="button" data-tab="translation" class="segmented-btn" id="tabTr">Meal</button>
-                    <button type="button" data-tab="notes" class="segmented-btn" id="tabNote">Not</button>
-                </div>
+                        <div class="segmented-group" id="langGroup" title="Dil Değiştir / Switch Language">
+                            <button type="button" data-lang-set="tr" class="segmented-btn active">TR</button>
+                            <button type="button" data-lang-set="en" class="segmented-btn">EN</button>
+                        </div>
 
-                <!-- Font Size -->
-                <div class="segmented-group hide-mobile">
-                    <button type="button" id="btnFontDec" class="segmented-btn" title="Yazıyı Küçült">A-</button>
-                    <span id="fontSizeDisplay" class="segmented-btn" style="cursor:default;">100%</span>
-                    <button type="button" id="btnFontInc" class="segmented-btn" title="Yazıyı Büyüt">A+</button>
-                </div>
-
-                <!-- Section Height Preset (Compact / Standard / Tall / Full for All 3 Columns) -->
-                <div class="segmented-group hide-mobile" title="Bölüm Kutusu Yüksekliği (Arapça, Meal ve Notlar — sağ alt köşeden de sürüklenebilir)">
-                    <button type="button" data-notes-h="160px" class="segmented-btn" id="nhCompact">Boy:S</button>
-                    <button type="button" data-notes-h="220px" class="segmented-btn active" id="nhStandard">Boy:M</button>
-                    <button type="button" data-notes-h="380px" class="segmented-btn" id="nhTall">Boy:L</button>
-                    <button type="button" data-notes-h="full" class="segmented-btn" id="nhFull">Tam</button>
-                </div>
-
-                <!-- Language Switcher (TR | EN + Optional /en/index.html Folder Support) -->
-                <div class="segmented-group" title="Dil Değiştir / Switch Language">
-                    <button type="button" data-lang-set="tr" class="segmented-btn active">TR</button>
-                    <button type="button" data-lang-set="en" class="segmented-btn">EN</button>
-                </div>
-
-                <!-- Theme Switcher (Light / Sepia / Dark) -->
-                <div class="segmented-group" title="Görünüm Teması">
-                    <button type="button" data-theme-set="light" class="segmented-btn" title="Açık Tema">☀</button>
-                    <button type="button" data-theme-set="sepia" class="segmented-btn" title="Sepya Tema">📖</button>
-                    <button type="button" data-theme-set="dark" class="segmented-btn" title="Koyu Tema">🌙</button>
+                        <div class="segmented-group" id="themeGroup" title="Görünüm Teması">
+                            <button type="button" data-theme-set="light" class="segmented-btn" id="btnThemeLight" title="Açık Tema">☀</button>
+                            <button type="button" data-theme-set="sepia" class="segmented-btn" id="btnThemeSepia" title="Sepya Tema">📖</button>
+                            <button type="button" data-theme-set="dark" class="segmented-btn" id="btnThemeDark" title="Koyu Tema">🌙</button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1107,18 +1735,16 @@
          MAIN 3-SECTION READING AREA
          ====================================================================== -->
     <main class="app-main">
-        <!-- Surah Banner -->
         <section class="surah-banner">
             <div class="surah-banner-inner">
-                <div>
-                    <h2 id="currentSurahTitle">1. Al-Fātiḥah (الفاتحة)</h2>
-                    <p id="currentSurahSub">Mekki • 7 Ayet • Kaynak: Süleymaniye Vakfı Meali</p>
+                <div class="surah-banner-meta">
+                    <h2 id="currentSurahTitle">1. Fatiha (الفاتحة)</h2>
+                    <p id="currentSurahSub">Mekki • 7 Ayet • Aktif Meal: Süleymaniye Vakfı Meali</p>
                 </div>
 
-                <!-- Cross-Reference Back / Forward Navigation Pill -->
-                <div id="navHistoryBar" class="nav-history-bar hidden" aria-live="polite">
+                <div id="navHistoryBar" class="nav-history-bar" aria-live="polite">
                     <button type="button" id="btnNavBack" class="nav-hist-btn" disabled>← Geri</button>
-                    <span id="navHistoryTrail" style="font-weight: 600; opacity: 0.95;">1:2 → 30:30</span>
+                    <span id="navHistoryTrail" style="font-weight: 600; opacity: 0.95;">1:1</span>
                     <button type="button" id="btnNavForward" class="nav-hist-btn" disabled>İleri →</button>
                 </div>
 
@@ -1128,49 +1754,54 @@
             </div>
         </section>
 
-        <!-- Synchronized 3-Column Scroll Viewport -->
         <div id="versesViewport" class="verses-viewport">
             <div class="verses-wrapper">
-                <!-- Column Headers -->
                 <div class="columns-header">
                     <div class="col-h-arabic" id="colHeadArabic">1. Arapça Metin (Mushaf)</div>
                     <div class="col-h-trans" id="colHeadTrans">2. Meal ve Dipnot Referansları [1]</div>
                     <div class="col-h-notes" id="colHeadNotes">3. Numaralı Açıklama ve Notlar</div>
                 </div>
 
-                <!-- Dynamic Verses List -->
                 <div id="versesContainer" class="verses-list"></div>
             </div>
         </div>
     </main>
 
     <!-- ======================================================================
-         STICKY FOOTER (Logo Info, Source Attribution, Offline/Cloudflare Status)
+         STICKY FOOTER
          ====================================================================== -->
     <footer class="app-footer">
         <div class="footer-inner">
-            <div class="footer-links">
-                <strong style="color: var(--accent-text);">Al-Kitāb</strong>
-                <span>•</span>
-                <span id="uiFooterSource">Meal Kaynağı:</span>
-                <a href="https://suleymaniyevakfimeali.com" target="_blank" rel="noopener noreferrer" class="footer-link">suleymaniyevakfimeali.com</a>
-                <span>•</span>
-                <button type="button" id="btnOpenGuide" class="footer-link">114 Sure &amp; Git Rehberi</button>
-                <span>•</span>
-                <button type="button" id="btnOpenPrivacy" class="footer-link">Gizlilik &amp; Çevrimdışı PWA</button>
-            </div>
+            <button type="button" id="btnToggleFooter" class="btn btn-xs footer-toggle-btn" aria-expanded="true" aria-controls="footerCollapsibleContent">
+                <span id="uiFooterToggle">▲</span>
+            </button>
 
-            <div class="footer-links">
-                <span id="dataOriginBadge" class="status-pill">
-                    <span class="status-dot"></span>
-                    <span id="uiPwaStatus">Çevrimdışı Hazır (0 Harici Bağlantı)</span>
-                </span>
+            <div id="footerCollapsibleContent" class="footer-collapsible-content">
+                <div class="footer-links">
+                    <span class="footer-meta-group">
+                        <strong style="color: var(--accent-text);">Al-Kitāb</strong>
+                        <span>•</span>
+                        <span id="uiFooterSource">Meal Kaynağı:</span>
+                        <a href="https://suleymaniyevakfimeali.com" target="_blank" rel="noopener noreferrer" class="footer-link">suleymaniyevakfimeali.com</a>
+                        <span>•</span>
+                    </span>
+                    <button type="button" id="btnOpenGuide" class="footer-link">114 Sure &amp; Git Rehberi</button>
+                    <span class="footer-meta-group">•</span>
+                    <button type="button" id="btnOpenPrivacy" class="footer-link">Gizlilik &amp; Çevrimdışı PWA</button>
+                </div>
+
+                <div class="footer-status-group">
+                    <span id="dataOriginBadge" class="status-pill">
+                        <span class="status-dot"></span>
+                        <span id="uiPwaStatus">Çevrimdışı Hazır</span>
+                    </span>
+                </div>
             </div>
         </div>
     </footer>
 
     <!-- ======================================================================
-         MODAL 1: EXTENDED SEARCH POP-UP (Shows Arabic + Translation + FULL Notes)
+         MODAL 1: EXTENDED SEARCH POP-UP
          ====================================================================== -->
     <div id="searchModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="searchInput">
         <div class="modal-dialog">
@@ -1212,95 +1843,129 @@
     </div>
 
     <!-- ======================================================================
-         MODAL 2: CUSTOM TRANSLATION & NUMBERED NOTES EDITOR + GIT JSON EXPORT
+         MODAL 2: REARRANGED NOTE / TRANSLATION STUDIO (3 CLEAR SECTIONS)
          ====================================================================== -->
-    <div id="studioModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div id="studioModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="uiStudioTitle">
         <div class="modal-dialog modal-dialog-md">
             <div class="modal-header">
-                <strong style="color: var(--accent-text);" id="uiStudioTitle">✎ Kendi Meal &amp; Numaralı Not Düzenleyicisi (Git / LocalStorage)</strong>
+                <strong style="color: var(--accent-text);" id="uiStudioTitle">✎ Not / Meal Düzenleyicisi</strong>
                 <button type="button" id="btnCloseStudio" class="btn btn-xs">✕</button>
             </div>
 
             <div class="modal-body">
-                <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;" id="uiStudioDesc">
-                    Meal metni içinde dipnot referansı vermek için <strong>[1]</strong>, <strong>[2]</strong>; ayetler arası atıf vermek için <strong>[Rum 30:30]</strong>, <strong>[Rome 30:30]</strong> veya <strong>[30:30]</strong> yazın. Kaydettiğinizde anında aktif olur; alttaki <strong>quran-data.json</strong> dosyasını indirip Git deponuza yüklediğinizde Cloudflare Pages üzerinden tüm cihazlarda otomatik yüklenir.
-                </p>
+                <!-- SECTION 1 (TOP): Individual Active Verse Editor -->
+                <section class="studio-section-card primary-card" aria-labelledby="uiStudioSecVerse">
+                    <div class="studio-section-header">
+                        <span class="studio-section-title" id="uiStudioSecVerse">1. Seçili Ayet Düzenleme (Meal &amp; Numaralı Notlar)</span>
+                        <span class="studio-section-badge" id="studioActiveRefBadge">1:1</span>
+                    </div>
+                    <p class="studio-help-note" id="uiStudioVerseDesc">
+                        Meal içinde dipnot için [1], [2]; ayet atıfı için [Rum 30:30] veya [30:30] yazın. Ayet numarasını doğrudan yazabilirsiniz (ör. 286).
+                    </p>
 
-                <!-- 114-Surah Scaffolder (Add any missing Surah 1..114 with 1 click) -->
-                <div style="background-color: var(--accent-soft); border: 1px solid var(--accent-border); border-radius: 10px; padding: 0.65rem; display: flex; flex-direction: column; gap: 0.45rem;">
-                    <span class="form-label" style="color: var(--accent-text);">+ Tüm Kur'an'ı (114 Sure) Tamamlama Aracı:</span>
+                    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;">
+                        <select id="studioSurahSelect" class="control-select" style="flex: 1; min-width: 155px;"></select>
+                        <div class="ayah-jump-group">
+                            <label for="studioVerseInput" id="uiStudioLabelVerse">Ayet:</label>
+                            <input
+                                type="number"
+                                id="studioVerseInput"
+                                class="ayah-type-input"
+                                min="1"
+                                max="286"
+                                value="1"
+                                inputmode="numeric"
+                            >
+                        </div>
+                        <select id="studioTrackSelect" class="control-select" style="flex: 1; min-width: 160px;">
+                            <option value="custom">Benim Mealim &amp; Notlarım (Özel)</option>
+                            <option value="suleymaniye">Süleymaniye Vakfı Meali</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="studioTranslationInput" id="uiStudioLabelTr">Meal Metni</label>
+                        <textarea id="studioTranslationInput" class="form-textarea" placeholder="Meal metnini yazın..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="studioNotesInput" id="uiStudioLabelNotes">Numaralı Notlar (Her satır: 1: Açıklama...)</label>
+                        <textarea id="studioNotesInput" class="form-textarea" placeholder="1: Birinci not... [Rum 30:30]&#10;2: İkinci not..."></textarea>
+                    </div>
+
                     <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                        <select id="allSurahCatalogSelect" class="control-select" style="flex: 1;"></select>
-                        <button type="button" id="btnScaffoldSurah" class="btn btn-primary btn-xs">Sureyi Şablon Olarak Ekle</button>
-                        <label class="btn btn-xs" style="cursor: pointer;">
-                            <span>📂 JSON Yükle</span>
+                        <button type="button" id="btnSaveCustomVerse" class="btn btn-primary">Ayeti Kaydet</button>
+                        <button type="button" id="btnClearVerseEdits" class="btn">Ayet Düzenini Temizle</button>
+                        <button type="button" id="btnCloneSuleymaniyeToCustom" class="btn btn-accent-soft">Süleymaniye Metnini Kopyala</button>
+                    </div>
+                </section>
+
+                <!-- SECTION 2 (MIDDLE): Export Edited JSON & Personal Notes -->
+                <section class="studio-section-card" aria-labelledby="uiStudioSecExport">
+                    <div class="studio-section-header">
+                        <span class="studio-section-title" id="uiStudioSecExport">2. Düzenlenen JSON'u İndir &amp; Kişisel Notlarım</span>
+                        <span class="studio-section-badge" id="uiStudioExportBadge">Modal Kapanmadan Dışa Aktar</span>
+                    </div>
+                    <p class="studio-help-note" id="uiStudioExportDesc">
+                        Sayfa yenilendiğinde Git üzerindeki resmi JSON dosyası geri yüklendiğinden, ayet düzenlemelerinizi kalıcı saklamak için modalı kapatmadan güncel JSON dosyasını indirebilir veya kişisel notlarınızı ayrı dosya olarak yedekleyebilirsiniz.
+                    </p>
+
+                    <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+                        <button type="button" id="btnDownloadJson" class="btn btn-primary">Güncel JSON İndir</button>
+                        <button type="button" id="btnCopyJsonExport" class="btn btn-accent-soft">JSON Kopyala</button>
+                        <button type="button" id="btnExportMyNotes" class="btn">Kişisel Notlarımı İndir</button>
+                        <label class="btn" style="cursor: pointer;">
+                            <span id="uiBtnImportMyNotes">Kişisel Not Yükle</span>
+                            <input type="file" id="fileImportMyNotes" accept=".json,application/json" style="display: none;">
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <span class="form-label" id="uiStudioPreviewLabel">Güncel JSON Önizlemesi:</span>
+                        <pre id="jsonExportPreview" class="code-preview"></pre>
+                    </div>
+                </section>
+
+                <!-- SECTION 3 (BOTTOM): Git JSON Sync vs. Link & Fetch External Source -->
+                <section class="studio-section-card" aria-labelledby="uiStudioSecGit">
+                    <div class="studio-section-header">
+                        <span class="studio-section-title" id="uiStudioSecGit">3. Git JSON ile Eşitleme ve Dış Kaynak Bağlama</span>
+                        <span class="studio-section-badge" id="uiStudioGitBadge">Farklı İşlevler</span>
+                    </div>
+                    <p class="studio-help-note" id="uiStudioGitDesc">
+                        <strong>Git JSON ile Eşitle:</strong> Yerel önbelleği sıfırlayıp o dilin resmi Git dosyasını (quran-data-tr.json / quran-data-en.json) yeniden çeker. <strong>Bağla ve Çek:</strong> Farklı bir URL veya yerel JSON dosyası seçip mevcut oturuma yükler.
+                    </p>
+
+                    <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+                        <button type="button" id="btnResetLocalOverrides" class="btn btn-accent-soft">Git JSON ile Eşitle</button>
+                        <label class="btn" style="cursor: pointer;">
+                            <span id="uiBtnLoadJsonFile">Yerel JSON Dosyası Seç</span>
                             <input type="file" id="fileImportJson" accept=".json,application/json" style="display: none;">
                         </label>
                     </div>
-                </div>
 
-                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                    <select id="studioSurahSelect" class="control-select" style="flex: 1;"></select>
-                    <select id="studioVerseSelect" class="control-select" style="width: 130px;"></select>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="studioTrackSelect">Düzenlenecek Meal Katmanı:</label>
-                    <select id="studioTrackSelect" class="control-select">
-                        <option value="custom">Benim Mealim &amp; Notlarım (Özel)</option>
-                        <option value="suleymaniye">Süleymaniye Vakfı Meali</option>
-                    </select>
-                </div>
-
-                <!-- Remote Cloudflare Pages/Workers JSON Source & Bulk Tools -->
-                <div style="background-color: var(--bg-surface-alt); border: 1px solid var(--border-color); border-radius: 10px; padding: 0.65rem; display: flex; flex-direction: column; gap: 0.45rem;">
-                    <label class="form-label" for="remoteJsonUrlInput">☁ Uzak Cloudflare Pages / Workers JSON Bağlantısı (Dil Bazlı: quran-data-tr.json / quran-data-en.json):</label>
-                    <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
-                        <input type="url" id="remoteJsonUrlInput" class="control-input" style="flex: 1; min-width: 210px;" placeholder="./quran-data-tr.json veya https://proje.pages.dev/quran-data-tr.json">
+                    <div style="display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center;">
+                        <input type="url" id="remoteJsonUrlInput" class="control-input" style="flex: 1; min-width: 210px;" placeholder="./quran-data-tr.json veya https://...">
                         <button type="button" id="btnSaveRemoteUrl" class="btn btn-primary btn-xs">Bağla ve Çek</button>
                     </div>
-                    <div style="display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.25rem;">
-                        <button type="button" id="btnCloneSuleymaniyeToCustom" class="btn btn-accent-soft btn-xs" title="Boş olan 'Benim Mealim' ayetlerini Süleymaniye Vakfı metni ve dipnotlarıyla doldurur">
-                            📋 Süleymaniye Metnini 'Benim Mealim'e Başlangıç Olarak Kopyala
-                        </button>
-                        <button type="button" id="btnScaffoldAll114" class="btn btn-xs" title="Eksik olan tüm 114 surenin iskeletini tek tıkla oluşturur">
-                            📚 114 Surenin Tamamını Şablonla
-                        </button>
+
+                    <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+                        <select id="allSurahCatalogSelect" class="control-select" style="flex: 1; min-width: 190px;"></select>
+                        <button type="button" id="btnScaffoldSurah" class="btn btn-xs">Sure Şablonu Ekle</button>
+                        <button type="button" id="btnScaffoldAll114" class="btn btn-xs">114 Sureyi Şablonla</button>
                     </div>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="studioTranslationInput">Meal Metni (Örn: "Hamd [1], âlemlerin Rabbi [2] Allah'a mahsustur.")</label>
-                    <textarea id="studioTranslationInput" class="form-textarea" placeholder="Meal metnini [1], [2] referanslarıyla yazın..."></textarea>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label" for="studioNotesInput">Numaralı Notlar (Ayet atıfları için [Rum 30:30] veya [30:30] kullanabilirsiniz)</label>
-                    <textarea id="studioNotesInput" class="form-textarea" placeholder="1: Birinci dipnot açıklaması... Bkz. [Rum 30:30] ve [Fatiha 1:2].&#10;2: İkinci dipnot açıklaması..."></textarea>
-                </div>
-
-                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                    <button type="button" id="btnSaveCustomVerse" class="btn btn-primary">Kaydet ve Uygula</button>
-                    <button type="button" id="btnCopyJsonExport" class="btn btn-accent-soft">Git İçin JSON Kopyala</button>
-                    <button type="button" id="btnDownloadJson" class="btn">quran-data-tr.json İndir</button>
-                    <button type="button" id="btnResetLocalOverrides" class="btn" title="Tarayıcı önbelleğini temizleyip Git üzerindeki dil JSON dosyası ile eşitle">Git JSON ile Eşitle</button>
-                </div>
-
-                <div class="form-group">
-                    <span class="form-label">Git / Cloudflare Pages JSON Önizlemesi:</span>
-                    <pre id="jsonExportPreview" class="code-preview"></pre>
-                </div>
+                </section>
             </div>
 
             <div class="modal-footer">
-                <span>Değişiklikler otomatik olarak tarayıcınıza da kaydedilir.</span>
+                <span id="uiStudioFooterTip">Düzenlemeler önce ayet üzerinde kaydedilir, ardından JSON olarak indirilebilir.</span>
                 <button type="button" id="btnCloseStudioFooter" class="btn btn-xs">Kapat</button>
             </div>
         </div>
     </div>
 
     <!-- ======================================================================
-         MODAL 3: 114-SURAH & GIT/CLOUDFLARE GUIDE / PRIVACY INFO MODAL
+         MODAL 3: GUIDE / PRIVACY MODAL
          ====================================================================== -->
     <div id="infoModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
         <div class="modal-dialog modal-dialog-md">
@@ -1316,7 +1981,7 @@
         </div>
     </div>
 
-    <!-- Non-Blocking Toast Banner for Missing Surah Cross-References / Sync Status -->
+    <!-- Non-Blocking Toast Banner -->
     <div id="toastBanner" class="toast-banner hidden" role="status" aria-live="polite">
         <span id="toastMessage" style="flex: 1;"></span>
         <button type="button" id="toastActionBtn" class="btn btn-primary btn-xs hidden"></button>
@@ -1329,15 +1994,9 @@
      JAVASCRIPT APPLICATION ENGINE (100% Safe DOM APIs, Zero innerHTML)
      ========================================================================== -->
 <script>
+(function () {
     "use strict";
 
-    /**
-     * ========================================================================
-     * 0. COMPLETE 114-SURAH METADATA & CROSS-REFERENCE ALIAS CATALOG
-     * ========================================================================
-     * Enables instant resolution of [Rum 30:30], [Rome 30:30], [Ar-Rum 30:30],
-     * [Bakara 2:2], [Al-Baqarah 2:2], [30:30], etc., and 1-click scaffolding!
-     */
     const ALL_114_SURAHS_CATALOG = [
         [1,"Al-Fatihah","Fatiha","الفاتحة",7,"Mekki","Meccan",["fatiha","fatihah","alfatihah","opening"]],
         [2,"Al-Baqarah","Bakara","البقرة",286,"Medeni","Medinan",["bakara","baqarah","albaqarah","cow"]],
@@ -1484,13 +2143,10 @@
 
         for (const item of ALL_114_SURAHS_CATALOG) {
             const [id, en, tr, ar, , , , aliases] = item;
-            const normEn = normalizeSurahAlias(en);
-            const normTr = normalizeSurahAlias(tr);
-            const normAr = normalizeSurahAlias(ar);
             if (
-                cleaned === normEn ||
-                cleaned === normTr ||
-                cleaned === normAr ||
+                cleaned === normalizeSurahAlias(en) ||
+                cleaned === normalizeSurahAlias(tr) ||
+                cleaned === normalizeSurahAlias(ar) ||
                 aliases.some(a => normalizeSurahAlias(a) === cleaned)
             ) {
                 return id;
@@ -1499,24 +2155,19 @@
         return null;
     }
 
-    /**
-     * ========================================================================
-     * 1. EMBEDDED QURAN DATASET (Surahs 1, 2, 30, 112, 113, 114 with Cross-Refs)
-     * ========================================================================
-     */
     const DEFAULT_QURAN_DB = {
         translationsMeta: {
             suleymaniye: {
                 id: "suleymaniye",
                 labelTr: "Süleymaniye Vakfı Meali",
-                labelEn: "Süleymaniye Foundation (TR)",
+                labelEn: "Süleymaniye Foundation",
                 origin: "suleymaniyevakfimeali.com"
             },
             custom: {
                 id: "custom",
                 labelTr: "Benim Mealim & Notlarım (Özel)",
                 labelEn: "My Translation & Notes (Custom)",
-                origin: "Git / Local Custom"
+                origin: "Personal / Git JSON"
             }
         },
         surahs: [
@@ -1530,105 +2181,13 @@
                 versesCount: 7,
                 bismillahPre: false,
                 verses: [
-                    {
-                        number: 1,
-                        arabic: "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ",
-                        tracks: {
-                            suleymaniye: {
-                                text: "Rahmân [1] ve Rahîm [2] olan Allah'ın adıyla.",
-                                notes: {
-                                    "1": "Rahmân: Yarattığı bütün varlıklara, iman edip etmediklerine bakmaksızın dünyada karşılıksız nimet ve merhamet veren demektir. Yaratılıştaki bu fıtrat düzeni için bkz. [Rum 30:30] ve [Rum 30:21].",
-                                    "2": "Rahîm: Yaptığı iyiliklerin karşılığını kat kat veren, özellikle ahirette müminlere özel ikram ve merhamette bulunan demektir. Ayrıca bkz. [Fatiha 1:3] ve [İhlas 112:1]."
-                                }
-                            },
-                            custom: {
-                                text: "Rahmân [1] ve Rahîm [2] olan Allah'ın adıyla.",
-                                notes: {
-                                    "1": "Rahmân: Yarattığı bütün varlıklara, iman edip etmediklerine bakmaksızın dünyada karşılıksız nimet ve merhamet veren demektir. Yaratılıştaki bu fıtrat düzeni için bkz. [Rum 30:30] ve [Rum 30:21].",
-                                    "2": "Rahîm: Yaptığı iyiliklerin karşılığını kat kat veren, özellikle ahirette müminlere özel ikram ve merhamette bulunan demektir. Ayrıca bkz. [Fatiha 1:3] ve [İhlas 112:1]."
-                                }
-                            }
-                        }
-                    },
-                    {
-                        number: 2,
-                        arabic: "الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ",
-                        tracks: {
-                            suleymaniye: {
-                                text: "Hamd [1], âlemlerin Rabbi [2] Allah'a mahsustur.",
-                                notes: {
-                                    "1": "Hamd: Yaptığı her şeyi güzel ve yerli yerinde yapanı överek şükretmek demektir. Her şeyin en güzel şekilde yaratılması hakkında bkz. [Rum 30:22].",
-                                    "2": "Rab: Yaratan, besleyip büyüten, eğiten ve varlıkları olgunlaştırarak yöneten sahip demektir."
-                                }
-                            },
-                            custom: { text: "", notes: {} }
-                        }
-                    },
-                    {
-                        number: 3,
-                        arabic: "الرَّحْمَٰنِ الرَّحِيمِ",
-                        tracks: {
-                            suleymaniye: {
-                                text: "O Rahmân'dır, Rahîm'dir [1].",
-                                notes: {
-                                    "1": "Besmelede geçen bu iki sıfat burada tekrar edilerek Allah'ın rubûbiyetinin temelinin merhamet olduğu vurgulanır. Bkz. [Fatiha 1:1]."
-                                }
-                            },
-                            custom: { text: "", notes: {} }
-                        }
-                    },
-                    {
-                        number: 4,
-                        arabic: "مَالِكِ يَوْمِ الدِّينِ",
-                        tracks: {
-                            suleymaniye: {
-                                text: "Din (hesap) gününün [1] tek sahibidir.",
-                                notes: {
-                                    "1": "Din günü: Herkesin dünyada yaptıklarının karşılığını eksiksiz göreceği ahiret ve hesap günüdür."
-                                }
-                            },
-                            custom: { text: "", notes: {} }
-                        }
-                    },
-                    {
-                        number: 5,
-                        arabic: "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
-                        tracks: {
-                            suleymaniye: {
-                                text: "Yalnız sana kulluk eder [1] ve yalnız senden yardım dileriz.",
-                                notes: {
-                                    "1": "Kulluk (ibadet): Boyun eğmek, emir ve yasaklara gönülden bağlanmak demektir. Fıtrata uygun dosdoğru din için bkz. [Rum 30:30]."
-                                }
-                            },
-                            custom: { text: "", notes: {} }
-                        }
-                    },
-                    {
-                        number: 6,
-                        arabic: "اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ",
-                        tracks: {
-                            suleymaniye: {
-                                text: "Bizi dosdoğru yola [1] ilet;",
-                                notes: {
-                                    "1": "Sırat-ı Müstakîm: İfrat ve tefritten uzak, Allah'ın indirdiği Kur'an'ın gösterdiği apaçık doğru yoldur. Bkz. [Bakara 2:2]."
-                                }
-                            },
-                            custom: { text: "", notes: {} }
-                        }
-                    },
-                    {
-                        number: 7,
-                        arabic: "صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ",
-                        tracks: {
-                            suleymaniye: {
-                                text: "Kendilerine nimet verdiklerinin [1] yoluna; gazaba uğramışların ve sapkınların yoluna değil.",
-                                notes: {
-                                    "1": "Nimet verilenler: Peygamberler, sıddıklar, şehitler ve salih kimselerdir."
-                                }
-                            },
-                            custom: { text: "", notes: {} }
-                        }
-                    }
+                    { number: 1, arabic: "", tracks: { suleymaniye: { text: "", notes: {} }, custom: { text: "", notes: {} } } },
+                    { number: 2, arabic: "", tracks: { suleymaniye: { text: "", notes: {} }, custom: { text: "", notes: {} } } },
+                    { number: 3, arabic: "", tracks: { suleymaniye: { text: "", notes: {} }, custom: { text: "", notes: {} } } },
+                    { number: 4, arabic: "", tracks: { suleymaniye: { text: "", notes: {} }, custom: { text: "", notes: {} } } },
+                    { number: 5, arabic: "", tracks: { suleymaniye: { text: "", notes: {} }, custom: { text: "", notes: {} } } },
+                    { number: 6, arabic: "", tracks: { suleymaniye: { text: "", notes: {} }, custom: { text: "", notes: {} } } },
+                    { number: 7, arabic: "", tracks: { suleymaniye: { text: "", notes: {} }, custom: { text: "", notes: {} } } }
                 ]
             },
             {
@@ -1641,33 +2200,8 @@
                 versesCount: 286,
                 bismillahPre: true,
                 verses: [
-                    {
-                        number: 1,
-                        arabic: "الم",
-                        tracks: {
-                            suleymaniye: {
-                                text: "Elif, Lâm, Mîm [1].",
-                                notes: {
-                                    "1": "Hurûf-u Mukattaa: Sure başlarında yer alan bu harfler, Kur'an'ın Arap alfabesindeki harflerden oluştuğuna ve benzerinin getirilemeyeceğine dikkat çeker."
-                                }
-                            },
-                            custom: { text: "", notes: {} }
-                        }
-                    },
-                    {
-                        number: 2,
-                        arabic: "ذَٰلِكَ الْكِتَابُ لَا رَيْبَ ۛ فِيهِ ۛ هُدًى لِّلْمُتَّقِينَ",
-                        tracks: {
-                            suleymaniye: {
-                                text: "İşte o Kitap [1]; kendisinde hiçbir şüphe yoktur. Muttakîler [2] için bir yol göstericidir.",
-                                notes: {
-                                    "1": "O Kitap: Yüce Allah katından indirilen Kur'an-ı Kerîm'dir. Bkz. [Fatiha 1:6].",
-                                    "2": "Muttakîler: Allah'ın koyduğu sınırlara saygı gösteren, kendisini kötülüklerden ve azaptan koruyan bilinçli kimselerdir."
-                                }
-                            },
-                            custom: { text: "", notes: {} }
-                        }
-                    }
+                    { number: 1, arabic: "", tracks: { suleymaniye: { text: "", notes: {} }, custom: { text: "", notes: {} } } },
+                    { number: 2, arabic: "", tracks: { suleymaniye: { text: "", notes: {} }, custom: { text: "", notes: {} } } }
                 ]
             },
             {
@@ -1680,46 +2214,9 @@
                 versesCount: 60,
                 bismillahPre: true,
                 verses: [
-                    {
-                        number: 21,
-                        arabic: "وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً ۚ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِّقَوْمٍ يَتَفَكَّرُونَ",
-                        tracks: {
-                            suleymaniye: {
-                                text: "Kendileriyle huzur bulasınız diye sizin için türünüzden eşler yaratması ve aranızda bir sevgi ve merhamet [1] var etmesi de O'nun ayetlerindendir. Şüphesiz bunda düşünen bir toplum için ibretler vardır.",
-                                notes: {
-                                    "1": "Sevgi ve merhamet (meveddet ve rahmet): Eşler arasındaki fıtrî bağın ilahî bir ayet olduğunu gösterir. Bkz. [Fatiha 1:1] ve [Rum 30:30]."
-                                }
-                            },
-                            custom: { text: "", notes: {} }
-                        }
-                    },
-                    {
-                        number: 22,
-                        arabic: "وَمِنْ آيَاتِهِ خَلْقُ السَّمَاوَاتِ وَالْأَرْضِ وَاخْتِلَافُ أَلْسِنَتِكُمْ وَأَلْوَانِكُمْ ۚ إِنَّ فِي ذَٰلِكَ لَآيَاتٍ لِّلْعَالِمِينَ",
-                        tracks: {
-                            suleymaniye: {
-                                text: "Göklerin ve yerin yaratılması, dillerinizin ve renklerinizin farklı olması da O'nun ayetlerindendir [1]. Şüphesiz bunda bilenler için ibretler vardır.",
-                                notes: {
-                                    "1": "Dillerin ve renklerin farklılığı insanlığın zenginliğidir; bu çeşitlilik içinde hakikati aramak ilim sahiplerinin görevidir. Bkz. [Fatiha 1:2]."
-                                }
-                            },
-                            custom: { text: "", notes: {} }
-                        }
-                    },
-                    {
-                        number: 30,
-                        arabic: "فَأَقِمْ وَجْهَكَ لِلدِّينِ حَنِيفًا ۚ فِطْرَتَ اللَّهِ الَّتِي فَطَرَ النَّاسَ عَلَيْهَا ۚ لَا تَبْدِيلَ لِخَلْقِ اللَّهِ ۚ ذَٰلِكَ الدِّينُ الْقَيِّمُ وَلَٰكِنَّ أَكْثَرَ النَّاسِ لَا يَعْلَمُونَ",
-                        tracks: {
-                            suleymaniye: {
-                                text: "O hâlde yüzünü hanîf [1] olarak bu dine çevir; Allah'ın insanları üzerinde yarattığı fıtrata [2] yönel. Allah'ın yaratmasında hiçbir değişme yoktur. İşte dosdoğru din budur; fakat insanların çoğu bilmezler.",
-                                notes: {
-                                    "1": "Hanîf: Her türlü şirk ve sapmadan yüz çevirip yalnızca bir olan Allah'a yönelen kimsedir. Bkz. [İhlas 112:1] ve [Fatiha 1:5].",
-                                    "2": "Fıtrat: Allah'ın bütün varlıklara ve insanın yaratılış özüne yerleştirdiği değişmez ilahî yapı ve denge yasasıdır. Bkz. [Fatiha 1:1] ve [Rum 30:21]."
-                                }
-                            },
-                            custom: { text: "", notes: {} }
-                        }
-                    }
+                    { number: 21, arabic: "", tracks: { suleymaniye: { text: "", notes: {} }, custom: { text: "", notes: {} } } },
+                    { number: 22, arabic: "", tracks: { suleymaniye: { text: "", notes: {} }, custom: { text: "", notes: {} } } },
+                    { number: 30, arabic: "", tracks: { suleymaniye: { text: "", notes: {} }, custom: { text: "", notes: {} } } }
                 ]
             },
             {
@@ -1732,186 +2229,15 @@
                 versesCount: 4,
                 bismillahPre: true,
                 verses: [
-                    {
-                        number: 1,
-                        arabic: "قُلْ هُوَ اللَّهُ أَحَدٌ",
-                        tracks: {
-                            suleymaniye: {
-                                text: "De ki: O Allah tektir [1].",
-                                notes: {
-                                    "1": "Ehad: Zatında, sıfatlarında ve fiillerinde eşi, benzeri ve ortağı bulunmayan mutlak tek ilah demektir. Bkz. [Rum 30:30]."
-                                }
-                            },
-                            custom: { text: "", notes: {} }
-                        }
-                    },
-                    {
-                        number: 2,
-                        arabic: "اللَّهُ الصَّمَدُ",
-                        tracks: {
-                            suleymaniye: {
-                                text: "Allah Samed'dir [1].",
-                                notes: {
-                                    "1": "Samed: Her şeyin kendisine muhtaç olduğu, kendisi ise hiçbir şeye muhtaç olmayan eksiksiz varlıktır."
-                                }
-                            },
-                            custom: { text: "", notes: {} }
-                        }
-                    },
-                    {
-                        number: 3,
-                        arabic: "لَمْ يَلِدْ وَلَمْ يُولَدْ",
-                        tracks: {
-                            suleymaniye: {
-                                text: "Doğurmamıştır ve doğurulmamıştır.",
-                                notes: {}
-                            },
-                            custom: { text: "", notes: {} }
-                        }
-                    },
-                    {
-                        number: 4,
-                        arabic: "وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ",
-                        tracks: {
-                            suleymaniye: {
-                                text: "Hiçbir şey O'na denk değildir.",
-                                notes: {}
-                            },
-                            custom: { text: "", notes: {} }
-                        }
-                    }
-                ]
-            },
-            {
-                id: 113,
-                name: "Al-Falaq",
-                nameTr: "Felak",
-                arabicName: "الفلق",
-                revelationTypeTr: "Mekki",
-                revelationTypeEn: "Meccan",
-                versesCount: 5,
-                bismillahPre: true,
-                verses: [
-                    {
-                        number: 1,
-                        arabic: "قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ",
-                        tracks: {
-                            suleymaniye: {
-                                text: "De ki: Yaranın (sabah aydınlığının) [1] Rabbine sığınırım;",
-                                notes: {
-                                    "1": "Felak: Karanlığı yarıp çıkaran sabah aydınlığı ve tohumu yarıp çıkaran yaratma gücü anlamına gelir."
-                                }
-                            },
-                            custom: { text: "", notes: {} }
-                        }
-                    },
-                    {
-                        number: 2,
-                        arabic: "مِن شَرِّ مَا خَلَقَ",
-                        tracks: {
-                            suleymaniye: { text: "Yarattığı şeylerin şerrinden,", notes: {} },
-                            custom: { text: "", notes: {} }
-                        }
-                    },
-                    {
-                        number: 3,
-                        arabic: "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ",
-                        tracks: {
-                            suleymaniye: { text: "Çöktüğü zaman gecenin şerrinden,", notes: {} },
-                            custom: { text: "", notes: {} }
-                        }
-                    },
-                    {
-                        number: 4,
-                        arabic: "وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ",
-                        tracks: {
-                            suleymaniye: { text: "Düğümlere üfleyenlerin şerrinden,", notes: {} },
-                            custom: { text: "", notes: {} }
-                        }
-                    },
-                    {
-                        number: 5,
-                        arabic: "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ",
-                        tracks: {
-                            suleymaniye: { text: "Ve haset ettiği zaman hasetçinin şerrinden.", notes: {} },
-                            custom: { text: "", notes: {} }
-                        }
-                    }
-                ]
-            },
-            {
-                id: 114,
-                name: "An-Nas",
-                nameTr: "Nas",
-                arabicName: "الناس",
-                revelationTypeTr: "Mekki",
-                revelationTypeEn: "Meccan",
-                versesCount: 6,
-                bismillahPre: true,
-                verses: [
-                    {
-                        number: 1,
-                        arabic: "قُلْ أَعُوذُ بِرَبِّ النَّاسِ",
-                        tracks: {
-                            suleymaniye: {
-                                text: "De ki: İnsanların Rabbine sığınırım [1],",
-                                notes: {
-                                    "1": "Nâs suresi, Felak suresi ile birlikte insanı içten ve dıştan kuşatan tehlikelere karşı Allah'a sığınmayı öğretir. Bkz. [Felak 113:1]."
-                                }
-                            },
-                            custom: { text: "", notes: {} }
-                        }
-                    },
-                    {
-                        number: 2,
-                        arabic: "مَلِكِ النَّاسِ",
-                        tracks: {
-                            suleymaniye: { text: "İnsanların hükümdarına,", notes: {} },
-                            custom: { text: "", notes: {} }
-                        }
-                    },
-                    {
-                        number: 3,
-                        arabic: "إِلَٰهِ النَّاسِ",
-                        tracks: {
-                            suleymaniye: { text: "İnsanların ilahına;", notes: {} },
-                            custom: { text: "", notes: {} }
-                        }
-                    },
-                    {
-                        number: 4,
-                        arabic: "مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ",
-                        tracks: {
-                            suleymaniye: { text: "O sinsi vesvesecinin şerrinden,", notes: {} },
-                            custom: { text: "", notes: {} }
-                        }
-                    },
-                    {
-                        number: 5,
-                        arabic: "الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ",
-                        tracks: {
-                            suleymaniye: { text: "Ki o, insanların göğüslerine vesvese verir,", notes: {} },
-                            custom: { text: "", notes: {} }
-                        }
-                    },
-                    {
-                        number: 6,
-                        arabic: "مِنَ الْجِنَّةِ وَالنَّاسِ",
-                        tracks: {
-                            suleymaniye: { text: "Gerek cinlerden gerek insanlardan olsun.", notes: {} },
-                            custom: { text: "", notes: {} }
-                        }
-                    }
+                    { number: 1, arabic: "", tracks: { suleymaniye: { text: "", notes: {} }, custom: { text: "", notes: {} } } },
+                    { number: 2, arabic: "", tracks: { suleymaniye: { text: "", notes: {} }, custom: { text: "", notes: {} } } },
+                    { number: 3, arabic: "", tracks: { suleymaniye: { text: "", notes: {} }, custom: { text: "", notes: {} } } },
+                    { number: 4, arabic: "", tracks: { suleymaniye: { text: "", notes: {} }, custom: { text: "", notes: {} } } }
                 ]
             }
         ]
     };
 
-    /**
-     * ========================================================================
-     * 2. MAIN APPLICATION CONTROLLER (Zero innerHTML, Strict Safe DOM Nodes)
-     * ========================================================================
-     */
     class QuranResearchApp {
         constructor() {
             const initialLang = localStorage.getItem("alkitab_lang") || "tr";
@@ -1926,7 +2252,6 @@
                 notesHeight: localStorage.getItem("alkitab_notes_h") || "220px",
                 remoteJsonUrl: this.getRemoteJsonUrlForLang(initialLang),
                 mobileTab: "all",
-                externalJsonLoaded: false,
                 navHistory: [],
                 navIndex: -1
             };
@@ -1945,6 +2270,150 @@
             this.tryLoadExternalJson();
         }
 
+        getTranslations(lang = this.state.lang) {
+            const dict = {
+                tr: {
+                    pageTitle: "Al-Kitāb | Kur'an Okuma ve Araştırma Platformu",
+                    subtitle: "Kur'an Okuma ve Araştırma",
+                    ayah: "Ayet:",
+                    ayahInputTitle: "Ayet numarasını yazıp Enter'a basın (ör. 286)",
+                    search: "Kapsamlı Arama",
+                    studio: "Not / Meal Ekle",
+                    studioBtnTitle: "Not / Meal Ekle ve JSON Araçları",
+                    tabAll: "Tümü",
+                    tabAr: "Ar",
+                    tabTr: "Meal",
+                    tabNote: "Not",
+                    fontTitle: "Yazı Boyutu",
+                    fontDecTitle: "Yazıyı Küçült",
+                    fontIncTitle: "Yazıyı Büyüt",
+                    boxTitle: "Bölüm Kutusu Yüksekliği (Arapça, Meal ve Notlar — sağ alt köşeden de sürüklenebilir)",
+                    nhS: "Boy:S",
+                    nhM: "Boy:M",
+                    nhL: "Boy:L",
+                    nhFull: "Tam",
+                    langTitle: "Dil Değiştir / Switch Language",
+                    themeTitle: "Görünüm Teması",
+                    themeLight: "Açık Tema",
+                    themeSepia: "Sepya Tema",
+                    themeDark: "Koyu Tema",
+                    colAr: "1. Arapça Metin (Mushaf)",
+                    colTr: "2. Meal ve Dipnot Referansları [1]",
+                    colNote: "3. Numaralı Açıklama ve Notlar",
+                    footerSrc: "Meal Kaynağı:",
+                    guideLink: "114 Sure & Git Rehberi",
+                    privacyLink: "Gizlilik & Çevrimdışı PWA",
+                    navBack: "← Geri",
+                    navForward: "İleri →",
+                    searchPlaceholder: "Arapça kelime, meal veya dipnotlarda ara...",
+                    chkAr: "Arapça",
+                    chkTr: "Meal",
+                    chkNotes: "Numaralı Notlar",
+                    chkAll: "Tüm Meallerde Ara",
+                    tip: "Tüm dipnotlar sonuç kartında tam metin olarak gösterilir.",
+                    offline: "İstemci Tarafı Anlık Arama",
+                    studioTitle: "✎ Not / Meal Düzenleyicisi",
+                    studioSecVerse: "1. Seçili Ayet Düzenleme (Meal & Numaralı Notlar)",
+                    studioVerseDesc: "Meal içinde dipnot için [1], [2]; ayet atıfı için [Rum 30:30] veya [30:30] yazın. Ayet numarasını doğrudan yazabilirsiniz (ör. 286).",
+                    studioLabelVerse: "Ayet:",
+                    studioLabelTr: "Meal Metni",
+                    studioTrPlaceholder: "Ayet mealini yazın...",
+                    studioLabelNotes: "Numaralı Notlar (Her satır: 1: Açıklama...)",
+                    studioNotesPlaceholder: "1: Birinci dipnot... [Rum 30:30]\n2: İkinci dipnot...",
+                    btnSaveVerse: "Ayeti Kaydet",
+                    btnClearVerse: "Ayet Düzenini Temizle",
+                    btnCloneSuleymaniye: "Süleymaniye Metnini Kopyala",
+                    studioSecExport: "2. Düzenlenen JSON'u İndir & Kişisel Notlarım",
+                    studioExportBadge: "Modal Kapanmadan Dışa Aktar",
+                    studioExportDesc: "Sayfa yenilendiğinde Git JSON verisi yeniden yüklendiğinden, düzenlemelerinizi kalıcı saklamak için modalı kapatmadan güncel JSON'u indirebilir veya kişisel notlarınızı ayrı dosya olarak yedekleyebilirsiniz.",
+                    btnCopyJson: "JSON Kopyala",
+                    btnExportMyNotes: "Kişisel Notlarımı İndir",
+                    btnImportMyNotes: "Kişisel Not Yükle",
+                    studioPreviewLabel: "Güncel JSON Önizlemesi:",
+                    studioSecGit: "3. Git JSON ile Eşitleme ve Dış Kaynak Bağlama",
+                    studioGitBadge: "Farklı İşlevler",
+                    studioGitDesc: "Git JSON ile Eşitle: Yerel önbelleği sıfırlayıp o dilin resmi Git dosyasını (quran-data-tr.json / quran-data-en.json) yeniden çeker. Bağla ve Çek: Farklı bir URL veya yerel JSON dosyası seçip mevcut oturuma yükler.",
+                    btnSyncGit: "Git JSON ile Eşitle",
+                    btnLoadJsonFile: "Yerel JSON Dosyası Seç",
+                    btnLinkFetch: "Bağla ve Çek",
+                    btnScaffoldSurah: "Sure Şablonu Ekle",
+                    btnScaffoldAll114: "114 Sureyi Şablonla",
+                    studioFooterTip: "Düzenlemeler önce ayet üzerinde kaydedilir, ardından JSON olarak indirilebilir.",
+                    btnClose: "Kapat"
+                },
+                en: {
+                    pageTitle: "Al-Kitāb | Quran Reading & Research Platform",
+                    subtitle: "Quran Reading & Research",
+                    ayah: "Verse:",
+                    ayahInputTitle: "Type a verse number and press Enter (e.g. 286)",
+                    search: "Extended Search",
+                    studio: "Add Note / Trans.",
+                    studioBtnTitle: "Add Note / Translation & JSON Tools",
+                    tabAll: "All",
+                    tabAr: "Ar",
+                    tabTr: "Trans",
+                    tabNote: "Note",
+                    fontTitle: "Text Size",
+                    fontDecTitle: "Decrease Text Size",
+                    fontIncTitle: "Increase Text Size",
+                    boxTitle: "Section Box Height (Arabic, Translation & Notes — also drag-resizable from bottom-right corner)",
+                    nhS: "Box:S",
+                    nhM: "Box:M",
+                    nhL: "Box:L",
+                    nhFull: "Full",
+                    langTitle: "Switch Language / Dil Değiştir",
+                    themeTitle: "Appearance Theme",
+                    themeLight: "Light Theme",
+                    themeSepia: "Sepia Theme",
+                    themeDark: "Dark Theme",
+                    colAr: "1. Arabic Text (Uthmani)",
+                    colTr: "2. Translation & Footnote Refs [1]",
+                    colNote: "3. Numbered Notes & Commentary",
+                    footerSrc: "Translation Origin:",
+                    guideLink: "114 Surahs & Git Guide",
+                    privacyLink: "Privacy & Offline PWA",
+                    navBack: "← Back",
+                    navForward: "Forward →",
+                    searchPlaceholder: "Search Arabic roots, translations, or footnotes...",
+                    chkAr: "Arabic",
+                    chkTr: "Translation",
+                    chkNotes: "Numbered Notes",
+                    chkAll: "Search All Tracks",
+                    tip: "All numbered footnotes are displayed in full inside search cards.",
+                    offline: "Instant Client-Side Search",
+                    studioTitle: "✎ Note / Translation Editor",
+                    studioSecVerse: "1. Active Verse Editor (Translation & Numbered Notes)",
+                    studioVerseDesc: "Use [1], [2] for footnotes and [Rum 30:30] or [30:30] for verse cross-references. Type any verse number directly (e.g. 286).",
+                    studioLabelVerse: "Verse:",
+                    studioLabelTr: "Translation Text",
+                    studioTrPlaceholder: "Enter verse translation...",
+                    studioLabelNotes: "Numbered Notes (Each line: 1: Note text...)",
+                    studioNotesPlaceholder: "1: First note... [Rum 30:30]\n2: Second note...",
+                    btnSaveVerse: "Save Verse",
+                    btnClearVerse: "Clear Verse Edits",
+                    btnCloneSuleymaniye: "Copy Foundation Text",
+                    studioSecExport: "2. Download Edited JSON & My Personal Notes",
+                    studioExportBadge: "Export Without Closing",
+                    studioExportDesc: "Because reloading the page fetches Git JSON again, download the current JSON right here before closing the modal to keep your edits, or export/import your personal study notes separately.",
+                    btnCopyJson: "Copy JSON",
+                    btnExportMyNotes: "Export My Notes",
+                    btnImportMyNotes: "Import My Notes",
+                    studioPreviewLabel: "Current JSON Preview:",
+                    studioSecGit: "3. Sync with Git JSON vs. Link & Fetch External Source",
+                    studioGitBadge: "Distinct Actions",
+                    studioGitDesc: "Sync with Git JSON: Clears local overrides and reloads the official Git file for this language (quran-data-tr.json / quran-data-en.json). Link & Fetch: Loads a different URL or local JSON file into the current session.",
+                    btnSyncGit: "Sync with Git JSON",
+                    btnLoadJsonFile: "Choose Local JSON File",
+                    btnLinkFetch: "Link & Fetch",
+                    btnScaffoldSurah: "Add Surah Template",
+                    btnScaffoldAll114: "Scaffold All 114 Surahs",
+                    studioFooterTip: "Save verse edits first, then download JSON whenever ready.",
+                    btnClose: "Close"
+                }
+            };
+            return dict[lang] || dict.tr;
+        }
+
         getDefaultJsonFilename(lang = this.state.lang) {
             return `quran-data-${lang}.json`;
         }
@@ -1960,8 +2429,14 @@
         cacheDom() {
             this.dom = {
                 surahSelect: document.getElementById("surahSelect"),
-                verseJumpInput: document.getElementById("verseJumpInput"),
-                btnJumpVerse: document.getElementById("btnJumpVerse"),
+                ayahInput: document.getElementById("ayahInput"),
+                ayahMaxHint: document.getElementById("ayahMaxHint"),
+                btnToggleMobileMenu: document.getElementById("btnToggleMobileMenu"),
+                uiMobileMenuToggle: document.getElementById("uiMobileMenuToggle"),
+                mobileCollapsibleBar: document.getElementById("mobileCollapsibleBar"),
+                btnToggleFooter: document.getElementById("btnToggleFooter"),
+                uiFooterToggle: document.getElementById("uiFooterToggle"),
+                footerCollapsibleContent: document.getElementById("footerCollapsibleContent"),
                 translationSelect: document.getElementById("translationSelect"),
                 btnOpenSearch: document.getElementById("btnOpenSearch"),
                 btnOpenStudio: document.getElementById("btnOpenStudio"),
@@ -1978,7 +2453,6 @@
                 btnNavBack: document.getElementById("btnNavBack"),
                 navHistoryTrail: document.getElementById("navHistoryTrail"),
                 btnNavForward: document.getElementById("btnNavForward"),
-                // Search Modal
                 searchModal: document.getElementById("searchModal"),
                 searchInput: document.getElementById("searchInput"),
                 btnCloseSearch: document.getElementById("btnCloseSearch"),
@@ -1988,19 +2462,22 @@
                 chkSearchAllTracks: document.getElementById("chkSearchAllTracks"),
                 searchResultsCount: document.getElementById("searchResultsCount"),
                 searchResultsList: document.getElementById("searchResultsList"),
-                // Studio Modal
                 studioModal: document.getElementById("studioModal"),
                 btnCloseStudio: document.getElementById("btnCloseStudio"),
                 btnCloseStudioFooter: document.getElementById("btnCloseStudioFooter"),
+                studioActiveRefBadge: document.getElementById("studioActiveRefBadge"),
                 allSurahCatalogSelect: document.getElementById("allSurahCatalogSelect"),
                 btnScaffoldSurah: document.getElementById("btnScaffoldSurah"),
                 btnScaffoldAll114: document.getElementById("btnScaffoldAll114"),
                 btnCloneSuleymaniyeToCustom: document.getElementById("btnCloneSuleymaniyeToCustom"),
+                btnClearVerseEdits: document.getElementById("btnClearVerseEdits"),
                 remoteJsonUrlInput: document.getElementById("remoteJsonUrlInput"),
                 btnSaveRemoteUrl: document.getElementById("btnSaveRemoteUrl"),
                 fileImportJson: document.getElementById("fileImportJson"),
+                btnExportMyNotes: document.getElementById("btnExportMyNotes"),
+                fileImportMyNotes: document.getElementById("fileImportMyNotes"),
                 studioSurahSelect: document.getElementById("studioSurahSelect"),
-                studioVerseSelect: document.getElementById("studioVerseSelect"),
+                studioVerseInput: document.getElementById("studioVerseInput"),
                 studioTrackSelect: document.getElementById("studioTrackSelect"),
                 studioTranslationInput: document.getElementById("studioTranslationInput"),
                 studioNotesInput: document.getElementById("studioNotesInput"),
@@ -2009,7 +2486,6 @@
                 btnDownloadJson: document.getElementById("btnDownloadJson"),
                 btnResetLocalOverrides: document.getElementById("btnResetLocalOverrides"),
                 jsonExportPreview: document.getElementById("jsonExportPreview"),
-                // Info Modal & Toast
                 infoModal: document.getElementById("infoModal"),
                 infoModalTitle: document.getElementById("infoModalTitle"),
                 infoModalBody: document.getElementById("infoModalBody"),
@@ -2024,17 +2500,14 @@
             };
         }
 
-        /**
-         * ====================================================================
-         * 3. GIT / CLOUDFLARE PAGES JSON SYNC & LOCALSTORAGE PERSISTENCE
-         * ====================================================================
-         */
-        async tryLoadExternalJson() {
+        async tryLoadExternalJson(forceUrl = null) {
             const langFile = this.getDefaultJsonFilename(this.state.lang);
-            const configuredUrl = (this.state.remoteJsonUrl || `./${langFile}`).trim();
-            const candidateUrls = configuredUrl === `./${langFile}`
-                ? [`./${langFile}`, "./quran-data.json"]
-                : [configuredUrl, `./${langFile}`, "./quran-data.json"];
+            const configuredUrl = (forceUrl || this.state.remoteJsonUrl || `./${langFile}`).trim();
+            const candidateUrls = forceUrl
+                ? [configuredUrl]
+                : (configuredUrl === `./${langFile}`
+                    ? [`./${langFile}`, "./quran-data.json"]
+                    : [configuredUrl, `./${langFile}`, "./quran-data.json"]);
 
             for (const targetUrl of candidateUrls) {
                 try {
@@ -2046,18 +2519,18 @@
                         this.db = externalDb;
                         this.loadCustomOverridesFromStorage();
                         this.normalizeDbSurahNames();
-                        this.state.externalJsonLoaded = true;
                         this.populateSurahDropdowns();
                         this.populateAll114CatalogSelect();
                         this.syncTranslationDropdown();
                         this.renderSurah();
+                        this.refreshJsonPreview();
                         this.dom.uiPwaStatus.textContent = this.state.lang === "tr"
                             ? `Git JSON Aktif: ${targetUrl.replace("./", "")} (${this.db.surahs.length} Sure)`
                             : `Git JSON Active: ${targetUrl.replace("./", "")} (${this.db.surahs.length} Surahs)`;
                         return true;
                     }
                 } catch (err) {
-                    // Try next fallback candidate
+                    // Fallback to next source
                 }
             }
 
@@ -2102,11 +2575,6 @@
             }
         }
 
-        /**
-         * ====================================================================
-         * 4. THEME, FONT SCALE, NOTES HEIGHT & BILINGUAL UI (TR / EN)
-         * ====================================================================
-         */
         applyTheme(theme) {
             this.state.theme = theme;
             localStorage.setItem("alkitab_theme", theme);
@@ -2144,81 +2612,54 @@
             localStorage.setItem("alkitab_lang", lang);
             document.documentElement.setAttribute("lang", lang);
 
+            const t = this.getTranslations(lang);
+            document.title = t.pageTitle;
             this.state.remoteJsonUrl = this.getRemoteJsonUrlForLang(lang);
-            if (this.dom.btnDownloadJson) {
-                this.dom.btnDownloadJson.textContent = lang === "tr"
-                    ? `${this.getDefaultJsonFilename(lang)} İndir`
-                    : `Download ${this.getDefaultJsonFilename(lang)}`;
+            if (this.dom.remoteJsonUrlInput) {
+                this.dom.remoteJsonUrlInput.value = this.state.remoteJsonUrl;
             }
 
             document.querySelectorAll("[data-lang-set]").forEach(btn => {
                 btn.classList.toggle("active", btn.getAttribute("data-lang-set") === lang);
             });
 
-            const dict = {
-                tr: {
-                    subtitle: "Kur'an Okuma ve Araştırma",
-                    ayah: "Ayet:",
-                    search: "Kapsamlı Arama",
-                    studio: "Not / Meal Ekle",
-                    nhS: "Boy:S",
-                    nhM: "Boy:M",
-                    nhL: "Boy:L",
-                    nhFull: "Tam",
-                    nhTitle: "Bölüm Kutusu Yüksekliği (Arapça, Meal ve Notlar — sağ alt köşeden de sürüklenebilir)",
-                    colAr: "1. Arapça Metin (Mushaf)",
-                    colTr: "2. Meal ve Dipnot Referansları [1]",
-                    colNote: "3. Numaralı Açıklama ve Notlar",
-                    footerSrc: "Meal Kaynağı:",
-                    searchPlaceholder: "Arapça kelime, meal veya dipnotlarda ara...",
-                    chkAr: "Arapça",
-                    chkTr: "Meal",
-                    chkNotes: "Numaralı Notlar",
-                    chkAll: "Tüm Meallerde Ara",
-                    tip: "Tüm dipnotlar sonuç kartında tam metin olarak gösterilir.",
-                    offline: "İstemci Tarafı Anlık Arama"
-                },
-                en: {
-                    subtitle: "Quran Reading & Research",
-                    ayah: "Verse:",
-                    search: "Extended Search",
-                    studio: "Add Note / Trans.",
-                    nhS: "Box:S",
-                    nhM: "Box:M",
-                    nhL: "Box:L",
-                    nhFull: "Full",
-                    nhTitle: "Section Box Height (Arabic, Translation & Notes — also drag-resizable from bottom-right corner)",
-                    colAr: "1. Arabic Text (Uthmani)",
-                    colTr: "2. Translation & Footnote Refs [1]",
-                    colNote: "3. Numbered Notes & Commentary",
-                    footerSrc: "Translation Origin:",
-                    searchPlaceholder: "Search Arabic roots, translations, or footnotes...",
-                    chkAr: "Arabic",
-                    chkTr: "Translation",
-                    chkNotes: "Numbered Notes",
-                    chkAll: "Search All Tracks",
-                    tip: "All numbered footnotes are displayed in full inside search cards.",
-                    offline: "Instant Client-Side Search"
-                }
-            };
-
-            const t = dict[lang] || dict.tr;
             document.getElementById("uiSubtitle").textContent = t.subtitle;
             document.getElementById("uiLabelAyah").textContent = t.ayah;
+            this.dom.ayahInput.title = t.ayahInputTitle;
             document.getElementById("uiBtnSearch").textContent = t.search;
             document.getElementById("uiBtnStudio").textContent = t.studio;
-            const nhCompact = document.getElementById("nhCompact");
-            if (nhCompact) {
-                nhCompact.textContent = t.nhS;
-                document.getElementById("nhStandard").textContent = t.nhM;
-                document.getElementById("nhTall").textContent = t.nhL;
-                document.getElementById("nhFull").textContent = t.nhFull;
-                if (nhCompact.parentElement) nhCompact.parentElement.title = t.nhTitle;
-            }
+            this.dom.btnOpenStudio.title = t.studioBtnTitle;
+
+            document.getElementById("tabAll").textContent = t.tabAll;
+            document.getElementById("tabAr").textContent = t.tabAr;
+            document.getElementById("tabTr").textContent = t.tabTr;
+            document.getElementById("tabNote").textContent = t.tabNote;
+
+            document.getElementById("fontSizeGroup").title = t.fontTitle;
+            this.dom.btnFontDec.title = t.fontDecTitle;
+            this.dom.btnFontInc.title = t.fontIncTitle;
+
+            document.getElementById("notesHeightGroup").title = t.boxTitle;
+            document.getElementById("nhCompact").textContent = t.nhS;
+            document.getElementById("nhStandard").textContent = t.nhM;
+            document.getElementById("nhTall").textContent = t.nhL;
+            document.getElementById("nhFull").textContent = t.nhFull;
+
+            document.getElementById("langGroup").title = t.langTitle;
+            document.getElementById("themeGroup").title = t.themeTitle;
+            document.getElementById("btnThemeLight").title = t.themeLight;
+            document.getElementById("btnThemeSepia").title = t.themeSepia;
+            document.getElementById("btnThemeDark").title = t.themeDark;
+
             document.getElementById("colHeadArabic").textContent = t.colAr;
             document.getElementById("colHeadTrans").textContent = t.colTr;
             document.getElementById("colHeadNotes").textContent = t.colNote;
             document.getElementById("uiFooterSource").textContent = t.footerSrc;
+            this.dom.btnOpenGuide.textContent = t.guideLink;
+            this.dom.btnOpenPrivacy.textContent = t.privacyLink;
+            this.dom.btnNavBack.textContent = t.navBack;
+            this.dom.btnNavForward.textContent = t.navForward;
+
             this.dom.searchInput.placeholder = t.searchPlaceholder;
             document.getElementById("uiChkAr").textContent = t.chkAr;
             document.getElementById("uiChkTr").textContent = t.chkTr;
@@ -2226,6 +2667,40 @@
             document.getElementById("uiChkAllTracks").textContent = t.chkAll;
             document.getElementById("uiSearchTip").textContent = t.tip;
             document.getElementById("uiSearchOffline").textContent = t.offline;
+
+            document.getElementById("uiStudioTitle").textContent = t.studioTitle;
+            document.getElementById("uiStudioSecVerse").textContent = t.studioSecVerse;
+            document.getElementById("uiStudioVerseDesc").textContent = t.studioVerseDesc;
+            document.getElementById("uiStudioLabelVerse").textContent = t.studioLabelVerse;
+            document.getElementById("uiStudioLabelTr").textContent = t.studioLabelTr;
+            this.dom.studioTranslationInput.placeholder = t.studioTrPlaceholder;
+            document.getElementById("uiStudioLabelNotes").textContent = t.studioLabelNotes;
+            this.dom.studioNotesInput.placeholder = t.studioNotesPlaceholder;
+            this.dom.btnSaveCustomVerse.textContent = t.btnSaveVerse;
+            this.dom.btnClearVerseEdits.textContent = t.btnClearVerse;
+            this.dom.btnCloneSuleymaniyeToCustom.textContent = t.btnCloneSuleymaniye;
+
+            document.getElementById("uiStudioSecExport").textContent = t.studioSecExport;
+            document.getElementById("uiStudioExportBadge").textContent = t.studioExportBadge;
+            document.getElementById("uiStudioExportDesc").textContent = t.studioExportDesc;
+            this.dom.btnDownloadJson.textContent = lang === "tr"
+                ? `${this.getDefaultJsonFilename(lang)} İndir`
+                : `Download ${this.getDefaultJsonFilename(lang)}`;
+            this.dom.btnCopyJsonExport.textContent = t.btnCopyJson;
+            this.dom.btnExportMyNotes.textContent = t.btnExportMyNotes;
+            document.getElementById("uiBtnImportMyNotes").textContent = t.btnImportMyNotes;
+            document.getElementById("uiStudioPreviewLabel").textContent = t.studioPreviewLabel;
+
+            document.getElementById("uiStudioSecGit").textContent = t.studioSecGit;
+            document.getElementById("uiStudioGitBadge").textContent = t.studioGitBadge;
+            document.getElementById("uiStudioGitDesc").textContent = t.studioGitDesc;
+            this.dom.btnResetLocalOverrides.textContent = t.btnSyncGit;
+            document.getElementById("uiBtnLoadJsonFile").textContent = t.btnLoadJsonFile;
+            this.dom.btnSaveRemoteUrl.textContent = t.btnLinkFetch;
+            this.dom.btnScaffoldSurah.textContent = t.btnScaffoldSurah;
+            this.dom.btnScaffoldAll114.textContent = t.btnScaffoldAll114;
+            document.getElementById("uiStudioFooterTip").textContent = t.studioFooterTip;
+            this.dom.btnCloseStudioFooter.textContent = t.btnClose;
 
             if (reloadData && langChanged) {
                 this.db = JSON.parse(JSON.stringify(DEFAULT_QURAN_DB));
@@ -2237,16 +2712,12 @@
                 await this.tryLoadExternalJson();
             } else {
                 this.populateSurahDropdowns();
+                this.populateAll114CatalogSelect();
                 this.syncTranslationDropdown();
                 this.renderSurah();
             }
         }
 
-        /**
-         * ====================================================================
-         * 5. DROPDOWNS & 114-SURAH SCAFFOLDING
-         * ====================================================================
-         */
         populateSurahDropdowns() {
             const selects = [this.dom.surahSelect, this.dom.studioSurahSelect];
             selects.forEach(sel => {
@@ -2264,6 +2735,44 @@
                 this.state.surahId = this.db.surahs[0].id;
             }
             this.dom.surahSelect.value = String(this.state.surahId);
+            this.syncVerseInputBoundsAndValue(this.state.surahId, this.state.activeVerseNum);
+        }
+
+        getMaxVerseCountForSurah(surahId) {
+            const surah = this.db.surahs.find(s => s.id === surahId);
+            if (surah && surah.versesCount) return surah.versesCount;
+            const cat = ALL_114_SURAHS_CATALOG.find(item => item[0] === surahId);
+            return cat ? cat[4] : 286;
+        }
+
+        syncVerseInputBoundsAndValue(surahId, verseNum = 1, updateInputField = true) {
+            const maxVerses = this.getMaxVerseCountForSurah(surahId);
+            const clamped = Math.max(1, Math.min(maxVerses, parseInt(verseNum, 10) || 1));
+            this.state.activeVerseNum = clamped;
+
+            if (this.dom.ayahInput) {
+                this.dom.ayahInput.max = String(maxVerses);
+                if (updateInputField && document.activeElement !== this.dom.ayahInput) {
+                    this.dom.ayahInput.value = String(clamped);
+                }
+            }
+            if (this.dom.ayahMaxHint) {
+                this.dom.ayahMaxHint.textContent = `/${maxVerses}`;
+            }
+            if (this.dom.studioVerseInput) {
+                this.dom.studioVerseInput.max = String(maxVerses);
+                if (document.activeElement !== this.dom.studioVerseInput) {
+                    this.dom.studioVerseInput.value = String(clamped);
+                }
+            }
+        }
+
+        syncActiveVerseSelectors(surahId, verseNum, updateInputField = true) {
+            this.state.surahId = surahId;
+            if (this.dom.surahSelect) {
+                this.dom.surahSelect.value = String(surahId);
+            }
+            this.syncVerseInputBoundsAndValue(surahId, verseNum, updateInputField);
         }
 
         populateAll114CatalogSelect() {
@@ -2278,10 +2787,10 @@
                 let statusTag = "";
                 if (existing) {
                     statusTag = existing.verses.length >= count
-                        ? " ✓ (Tam)"
-                        : ` (${existing.verses.length}/${count} Ayet)`;
+                        ? (this.state.lang === "tr" ? " ✓ (Tam)" : " ✓ (Full)")
+                        : ` (${existing.verses.length}/${count})`;
                 }
-                opt.textContent = `${id}. ${label} (${ar}) — ${count} Ayet${statusTag}`;
+                opt.textContent = `${id}. ${label} (${ar}) — ${count}${statusTag}`;
                 sel.appendChild(opt);
             });
         }
@@ -2353,9 +2862,9 @@
                     this.renderSurah();
                 }
                 this.showToast(
-                    addedCount > 0
-                        ? `${id}. ${tr} suresine ${addedCount} eksik ayet şablonu eklendi (Toplam: ${count}).`
-                        : `${id}. ${tr} suresinin tüm ${count} ayeti zaten mevcut.`
+                    this.state.lang === "tr"
+                        ? `${id}. ${tr} suresine ${addedCount} ayet şablonu eklendi.`
+                        : `Added ${addedCount} verse templates to ${id}. ${en}.`
                 );
             }
             return addedCount > 0;
@@ -2373,21 +2882,18 @@
             this.populateAll114CatalogSelect();
             this.refreshJsonPreview();
             this.renderSurah();
-            this.showToast(`114 surenin tamamı şablonlandı (${updatedSurahs} sure güncellendi).`);
+            this.showToast(
+                this.state.lang === "tr"
+                    ? `114 surenin tamamı şablonlandı (${updatedSurahs} sure güncellendi).`
+                    : `All 114 Surahs scaffolded (${updatedSurahs} updated).`
+            );
         }
 
-        /**
-         * ====================================================================
-         * 6. RENDERING: 3-SECTION SYNCHRONIZED LAYOUT + FOOTNOTE & XREF PARSER
-         * ====================================================================
-         */
         renderSurah() {
             const surah = this.db.surahs.find(s => s.id === this.state.surahId) || this.db.surahs[0];
             if (!surah) return;
 
-            this.state.surahId = surah.id;
-            this.dom.surahSelect.value = String(surah.id);
-            this.dom.verseJumpInput.max = String(surah.versesCount || surah.verses.length);
+            this.syncActiveVerseSelectors(surah.id, this.state.activeVerseNum);
 
             const displayName = this.state.lang === "tr" ? (surah.nameTr || surah.name) : surah.name;
             const revType = this.state.lang === "tr" ? surah.revelationTypeTr : surah.revelationTypeEn;
@@ -2399,13 +2905,14 @@
                 ? `${revType} • ${surah.versesCount} Ayet • Aktif Meal: ${trackLabel}`
                 : `${revType} • ${surah.versesCount} Verses • Active Track: ${trackLabel}`;
 
-            this.dom.bismillahContainer.style.display = surah.bismillahPre ? "block" : "none";
+            this.dom.bismillahContainer.style.display = "";
 
             const container = this.dom.versesContainer;
             while (container.firstChild) container.removeChild(container.firstChild);
 
             const arFontPx = (1.65 * (this.state.fontScale / 100)).toFixed(2);
             const trFontPx = (0.95 * (this.state.fontScale / 100)).toFixed(2);
+            const noteFontPx = (0.82 * (this.state.fontScale / 100)).toFixed(2);
             const isUnbounded = this.state.notesHeight === "full";
 
             surah.verses.forEach(verse => {
@@ -2416,7 +2923,6 @@
                     card.classList.add("active-verse");
                 }
 
-                // --- SECTION 1: ARABIC ---
                 const secAr = document.createElement("div");
                 secAr.className = "sec-arabic";
                 secAr.setAttribute("data-col", "arabic");
@@ -2435,7 +2941,6 @@
                 btnCopy.type = "button";
                 btnCopy.className = "btn btn-xs";
                 btnCopy.textContent = this.state.lang === "tr" ? "Kopyala" : "Copy";
-                btnCopy.title = this.state.lang === "tr" ? "Arapça ve Meali kopyala" : "Copy Arabic & Translation";
                 btnCopy.addEventListener("click", (e) => {
                     e.stopPropagation();
                     this.copyVerseText(surah, verse, false);
@@ -2445,7 +2950,6 @@
                 btnCopyWithNotes.type = "button";
                 btnCopyWithNotes.className = "btn btn-xs";
                 btnCopyWithNotes.textContent = this.state.lang === "tr" ? "+Not" : "+Notes";
-                btnCopyWithNotes.title = this.state.lang === "tr" ? "Arapça, Meal ve Dipnotlarla birlikte kopyala" : "Copy Arabic, Translation & Footnotes";
                 btnCopyWithNotes.addEventListener("click", (e) => {
                     e.stopPropagation();
                     this.copyVerseText(surah, verse, true);
@@ -2455,9 +2959,9 @@
                 btnEdit.type = "button";
                 btnEdit.className = "btn btn-xs";
                 btnEdit.textContent = "✎";
-                btnEdit.title = this.state.lang === "tr" ? "Bu ayetin meal/notunu düzenle" : "Edit verse note";
                 btnEdit.addEventListener("click", (e) => {
                     e.stopPropagation();
+                    this.syncActiveVerseSelectors(surah.id, verse.number);
                     this.openStudioModal(surah.id, verse.number);
                 });
 
@@ -2479,7 +2983,6 @@
                 secAr.appendChild(arTop);
                 secAr.appendChild(arScroll);
 
-                // --- SECTION 2: TRANSLATION WITH INLINE SUPERSCRIPT REFS ---
                 const rawTrack = (verse.tracks && verse.tracks[this.state.trackId]) || { text: "", notes: {} };
                 const fallbackTrack = (verse.tracks && verse.tracks.suleymaniye) || { text: "", notes: {} };
                 const isFallbackUsed = this.state.trackId !== "suleymaniye" && !rawTrack.text && Boolean(fallbackTrack.text);
@@ -2499,7 +3002,7 @@
                     const fbBadge = document.createElement("span");
                     fbBadge.style.fontSize = "0.66rem";
                     fbBadge.style.color = "var(--text-muted)";
-                    fbBadge.textContent = this.state.lang === "tr" ? "(Süleymaniye Yedeği)" : "(Süleymaniye Fallback)";
+                    fbBadge.textContent = this.state.lang === "tr" ? "(Süleymaniye Yedeği)" : "(Foundation Fallback)";
                     trLabel.appendChild(fbBadge);
                 }
 
@@ -2526,7 +3029,6 @@
                 secTr.appendChild(trLabel);
                 secTr.appendChild(trScroll);
 
-                // --- SECTION 3: NUMBERED FOOTNOTES WITH CROSS-REFERENCES ---
                 const secNotes = document.createElement("div");
                 secNotes.className = "sec-notes";
                 secNotes.setAttribute("data-col", "notes");
@@ -2554,6 +3056,7 @@
                         const noteBox = document.createElement("div");
                         noteBox.className = "note-item";
                         noteBox.id = `note-${surah.id}-${verse.number}-${nKey}`;
+                        noteBox.style.fontSize = `${noteFontPx}rem`;
 
                         const numBadge = document.createElement("span");
                         numBadge.className = "note-num-badge";
@@ -2564,6 +3067,8 @@
 
                         noteBox.addEventListener("click", (e) => {
                             if (e.target.closest(".verse-xref")) return;
+                            this.recordNavigationEntry({ surahId: surah.id, verseNum: verse.number, noteKey: nKey });
+                            this.syncActiveVerseSelectors(surah.id, verse.number);
                             this.highlightFootnotePair(surah.id, verse.number, nKey);
                         });
 
@@ -2576,7 +3081,8 @@
                 secNotes.appendChild(notesScroll);
 
                 card.addEventListener("click", () => {
-                    this.state.activeVerseNum = verse.number;
+                    this.recordNavigationEntry({ surahId: surah.id, verseNum: verse.number, noteKey: null });
+                    this.syncActiveVerseSelectors(surah.id, verse.number);
                     document.querySelectorAll(".verse-card.active-verse").forEach(el => el.classList.remove("active-verse"));
                     card.classList.add("active-verse");
                 });
@@ -2590,10 +3096,6 @@
             this.applyMobileColumnFilter();
         }
 
-        /**
-         * Parses `[1]` footnote markers and `[Rum 30:30]` / `[30:30]` verse cross-references
-         * using 100% safe DOM node creation (zero innerHTML).
-         */
         appendRichTextWithRefs(targetEl, rawText, currentSurahId, currentVerseNum, highlightQuery = "") {
             if (!rawText) return;
             const tokenRegex = /\[([^\[\]]+)\]/g;
@@ -2614,24 +3116,26 @@
                     sup.title = this.state.lang === "tr" ? `${inside}. dipnota git` : `Jump to note ${inside}`;
                     sup.addEventListener("click", (e) => {
                         e.stopPropagation();
+                        this.recordNavigationEntry({ surahId: currentSurahId, verseNum: currentVerseNum, noteKey: inside });
+                        this.syncActiveVerseSelectors(currentSurahId, currentVerseNum);
                         this.highlightFootnotePair(currentSurahId, currentVerseNum, inside);
                     });
                     targetEl.appendChild(sup);
                 } else {
-                    const parsedRef = this.parseVerseReference(inside);
-                    if (parsedRef) {
+                    const refTarget = this.parseVerseReference(inside);
+                    if (refTarget) {
                         const xrefBtn = document.createElement("button");
                         xrefBtn.type = "button";
                         xrefBtn.className = "verse-xref";
-                        xrefBtn.textContent = `↗ ${inside}`;
+                        xrefBtn.textContent = `[${inside}]`;
                         xrefBtn.title = this.state.lang === "tr"
-                            ? `${parsedRef.surahId}:${parsedRef.verseNum} ayetine git`
-                            : `Jump to ${parsedRef.surahId}:${parsedRef.verseNum}`;
+                            ? `${refTarget.surahId}:${refTarget.verseNum} ayetine git`
+                            : `Jump to verse ${refTarget.surahId}:${refTarget.verseNum}`;
                         xrefBtn.addEventListener("click", (e) => {
                             e.stopPropagation();
                             this.navigateToCrossReference(
-                                { surahId: currentSurahId, verseNum: currentVerseNum },
-                                { surahId: parsedRef.surahId, verseNum: parsedRef.verseNum }
+                                { surahId: currentSurahId, verseNum: currentVerseNum, noteKey: null },
+                                refTarget
                             );
                         });
                         targetEl.appendChild(xrefBtn);
@@ -2639,6 +3143,7 @@
                         this.appendHighlightedTextNode(targetEl, match[0], highlightQuery);
                     }
                 }
+
                 lastIdx = tokenRegex.lastIndex;
             }
 
@@ -2647,24 +3152,143 @@
             }
         }
 
-        appendHighlightedTextNode(targetEl, textSegment, query) {
-            if (!textSegment) return;
-            if (!query || query.length < 2) {
-                targetEl.appendChild(document.createTextNode(textSegment));
+        appendHighlightedTextNode(targetEl, text, query) {
+            if (!text) return;
+            if (!query) {
+                targetEl.appendChild(document.createTextNode(text));
                 return;
             }
-            const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-            const splitRegex = new RegExp(`(${escaped})`, "gi");
-            const parts = textSegment.split(splitRegex);
-            parts.forEach(part => {
-                if (!part) return;
-                if (part.toLowerCase() === query.toLowerCase()) {
-                    const mark = document.createElement("mark");
-                    mark.className = "hl";
-                    mark.textContent = part;
-                    targetEl.appendChild(mark);
+            const lowerText = text.toLowerCase();
+            const lowerQuery = query.toLowerCase();
+            let pos = 0;
+            let idx = lowerText.indexOf(lowerQuery, pos);
+            if (idx === -1) {
+                targetEl.appendChild(document.createTextNode(text));
+                return;
+            }
+            while (idx !== -1) {
+                if (idx > pos) {
+                    targetEl.appendChild(document.createTextNode(text.slice(pos, idx)));
+                }
+                const mark = document.createElement("mark");
+                mark.className = "hl";
+                mark.textContent = text.slice(idx, idx + query.length);
+                targetEl.appendChild(mark);
+                pos = idx + query.length;
+                idx = lowerText.indexOf(lowerQuery, pos);
+            }
+            if (pos < text.length) {
+                targetEl.appendChild(document.createTextNode(text.slice(pos)));
+            }
+        }
+
+        recordNavigationEntry(entry) {
+            const normalized = {
+                surahId: entry.surahId,
+                verseNum: entry.verseNum,
+                noteKey: entry.noteKey || null
+            };
+            const current = this.state.navHistory[this.state.navIndex];
+            if (
+                current &&
+                current.surahId === normalized.surahId &&
+                current.verseNum === normalized.verseNum &&
+                (current.noteKey || null) === normalized.noteKey
+            ) {
+                return;
+            }
+            if (this.state.navIndex < this.state.navHistory.length - 1) {
+                this.state.navHistory = this.state.navHistory.slice(0, this.state.navIndex + 1);
+            }
+            this.state.navHistory.push(normalized);
+            this.state.navIndex = this.state.navHistory.length - 1;
+            this.updateNavHistoryUi();
+        }
+
+        navigateToCrossReference(fromRef, toRef) {
+            this.recordNavigationEntry(fromRef);
+            this.recordNavigationEntry(toRef);
+            this.focusVerse(toRef.surahId, toRef.verseNum, true, toRef.noteKey || null);
+        }
+
+        navigateHistory(delta) {
+            const nextIdx = this.state.navIndex + delta;
+            if (nextIdx < 0 || nextIdx >= this.state.navHistory.length) return;
+            this.state.navIndex = nextIdx;
+            const target = this.state.navHistory[nextIdx];
+            this.updateNavHistoryUi();
+            this.focusVerse(target.surahId, target.verseNum, true, target.noteKey || null);
+        }
+
+        updateNavHistoryUi() {
+            const hist = this.state.navHistory;
+            this.dom.navHistoryBar.classList.remove("hidden");
+            if (hist.length === 0) {
+                this.dom.btnNavBack.disabled = true;
+                this.dom.btnNavForward.disabled = true;
+                this.dom.navHistoryTrail.textContent = `${this.state.surahId}:${this.state.activeVerseNum}`;
+                return;
+            }
+            this.dom.btnNavBack.disabled = this.state.navIndex <= 0;
+            this.dom.btnNavForward.disabled = this.state.navIndex >= hist.length - 1;
+            const current = hist[this.state.navIndex];
+            const prev = this.state.navIndex > 0 ? hist[this.state.navIndex - 1] : null;
+            const curLabel = current.noteKey ? `${current.surahId}:${current.verseNum}[${current.noteKey}]` : `${current.surahId}:${current.verseNum}`;
+            const prevLabel = prev
+                ? (prev.noteKey ? `${prev.surahId}:${prev.verseNum}[${prev.noteKey}]` : `${prev.surahId}:${prev.verseNum}`)
+                : null;
+            this.dom.navHistoryTrail.textContent = prevLabel
+                ? `${prevLabel} → ${curLabel}`
+                : curLabel;
+        }
+
+        focusVerse(surahId, verseNum, pulse = false, noteKey = null) {
+            const surah = this.db.surahs.find(s => s.id === surahId);
+            if (!surah) {
+                const catalogEntry = ALL_114_SURAHS_CATALOG.find(item => item[0] === surahId);
+                const sLabel = catalogEntry ? (this.state.lang === "tr" ? catalogEntry[2] : catalogEntry[1]) : `Surah ${surahId}`;
+                this.syncActiveVerseSelectors(surahId, verseNum);
+                this.showToast(
+                    this.state.lang === "tr"
+                        ? `${surahId}. ${sLabel} (${surahId}:${verseNum}) henüz JSON dosyasında yüklü değil.`
+                        : `${surahId}. ${sLabel} (${surahId}:${verseNum}) is not loaded in JSON yet.`,
+                    this.state.lang === "tr" ? "Sureyi Şablonla" : "Scaffold Surah",
+                    () => {
+                        this.scaffoldSurahById(surahId, false);
+                        this.focusVerse(surahId, verseNum, pulse, noteKey);
+                    }
+                );
+                return;
+            }
+
+            if (this.state.surahId !== surahId) {
+                this.syncActiveVerseSelectors(surahId, verseNum);
+                this.renderSurah();
+            } else {
+                this.syncActiveVerseSelectors(surahId, verseNum);
+                document.querySelectorAll(".verse-card.active-verse").forEach(el => el.classList.remove("active-verse"));
+            }
+
+            requestAnimationFrame(() => {
+                let targetCard = document.getElementById(`verse-${surahId}-${verseNum}`);
+                if (!targetCard && surah.verses.length > 0) {
+                    const nearest = surah.verses.find(v => v.number >= verseNum) || surah.verses[surah.verses.length - 1];
+                    targetCard = document.getElementById(`verse-${surahId}-${nearest.number}`);
+                }
+                if (targetCard) {
+                    targetCard.classList.add("active-verse");
+                    if (pulse) {
+                        targetCard.classList.remove("xref-pulse");
+                        void targetCard.offsetWidth;
+                        targetCard.classList.add("xref-pulse");
+                    }
+                    this.fastScrollToElement(targetCard, 350);
+                }
+                if (noteKey) {
+                    this.highlightFootnotePair(surahId, verseNum, noteKey);
                 } else {
-                    targetEl.appendChild(document.createTextNode(part));
+                    document.querySelectorAll(".note-highlighted").forEach(el => el.classList.remove("note-highlighted"));
+                    document.querySelectorAll(".fn-active").forEach(el => el.classList.remove("fn-active"));
                 }
             });
         }
@@ -2699,90 +3323,6 @@
             });
         }
 
-        /**
-         * ====================================================================
-         * 7. CROSS-REFERENCE NAVIGATION & HISTORY TRAIL (BACK / FORWARD)
-         * ====================================================================
-         */
-        navigateToCrossReference(fromRef, toRef) {
-            if (this.state.navIndex < this.state.navHistory.length - 1) {
-                this.state.navHistory = this.state.navHistory.slice(0, this.state.navIndex + 1);
-            }
-            if (this.state.navHistory.length === 0) {
-                this.state.navHistory.push(fromRef);
-            }
-            this.state.navHistory.push(toRef);
-            this.state.navIndex = this.state.navHistory.length - 1;
-            this.updateNavHistoryUi();
-            this.focusVerse(toRef.surahId, toRef.verseNum, true);
-        }
-
-        navigateHistory(delta) {
-            const nextIdx = this.state.navIndex + delta;
-            if (nextIdx < 0 || nextIdx >= this.state.navHistory.length) return;
-            this.state.navIndex = nextIdx;
-            const target = this.state.navHistory[nextIdx];
-            this.updateNavHistoryUi();
-            this.focusVerse(target.surahId, target.verseNum, true);
-        }
-
-        updateNavHistoryUi() {
-            const hist = this.state.navHistory;
-            if (hist.length <= 1) {
-                this.dom.navHistoryBar.classList.add("hidden");
-                return;
-            }
-            this.dom.navHistoryBar.classList.remove("hidden");
-            this.dom.btnNavBack.disabled = this.state.navIndex <= 0;
-            this.dom.btnNavForward.disabled = this.state.navIndex >= hist.length - 1;
-            const current = hist[this.state.navIndex];
-            const prev = this.state.navIndex > 0 ? hist[this.state.navIndex - 1] : null;
-            this.dom.navHistoryTrail.textContent = prev
-                ? `${prev.surahId}:${prev.verseNum} → ${current.surahId}:${current.verseNum}`
-                : `${current.surahId}:${current.verseNum}`;
-        }
-
-        focusVerse(surahId, verseNum, pulse = false) {
-            const surah = this.db.surahs.find(s => s.id === surahId);
-            if (!surah) {
-                const catalogEntry = ALL_114_SURAHS_CATALOG.find(item => item[0] === surahId);
-                const sLabel = catalogEntry ? (this.state.lang === "tr" ? catalogEntry[2] : catalogEntry[1]) : `Surah ${surahId}`;
-                this.showToast(
-                    this.state.lang === "tr"
-                        ? `${surahId}. ${sLabel} (${surahId}:${verseNum}) henüz JSON dosyasında yüklü değil.`
-                        : `${surahId}. ${sLabel} (${surahId}:${verseNum}) is not loaded in JSON yet.`,
-                    this.state.lang === "tr" ? "Sureyi Şablonla" : "Scaffold Surah",
-                    () => {
-                        this.scaffoldSurahById(surahId, false);
-                        this.focusVerse(surahId, verseNum, pulse);
-                    }
-                );
-                return;
-            }
-
-            if (this.state.surahId !== surahId) {
-                this.state.surahId = surahId;
-                this.state.activeVerseNum = verseNum;
-                this.renderSurah();
-            } else {
-                this.state.activeVerseNum = verseNum;
-                document.querySelectorAll(".verse-card.active-verse").forEach(el => el.classList.remove("active-verse"));
-            }
-
-            requestAnimationFrame(() => {
-                const targetCard = document.getElementById(`verse-${surahId}-${verseNum}`);
-                if (targetCard) {
-                    targetCard.classList.add("active-verse");
-                    if (pulse) {
-                        targetCard.classList.remove("xref-pulse");
-                        void targetCard.offsetWidth;
-                        targetCard.classList.add("xref-pulse");
-                    }
-                    this.fastScrollToElement(targetCard, 350);
-                }
-            });
-        }
-
         fastScrollToElement(targetEl, durationMs = 350) {
             const viewport = this.dom.versesViewport;
             if (!viewport || !targetEl) return;
@@ -2796,7 +3336,6 @@
             );
 
             const distance = targetScrollTop - viewport.scrollTop;
-            // For very long jumps (> 1.5x viewport), snap close first so the glide finishes in <= 350ms
             if (Math.abs(distance) > vpRect.height * 1.5) {
                 viewport.scrollTop = targetScrollTop - Math.sign(distance) * (vpRect.height * 0.45);
             }
@@ -2812,7 +3351,6 @@
             const step = (now) => {
                 const elapsed = now - startTime;
                 const progress = Math.min(1, elapsed / durationMs);
-                // Smooth cubic ease-out
                 const eased = 1 - Math.pow(1 - progress, 3);
                 viewport.scrollTop = startScroll + delta * eased;
                 if (progress < 1) {
@@ -2834,11 +3372,6 @@
             });
         }
 
-        /**
-         * ====================================================================
-         * 8. COPY VERSE (WITH OR WITHOUT NOTES) & EXTENDED SEARCH POP-UP
-         * ====================================================================
-         */
         copyVerseText(surah, verse, includeNotes = false) {
             const rawTrack = (verse.tracks && verse.tracks[this.state.trackId]) || { text: "", notes: {} };
             const fallbackTrack = (verse.tracks && verse.tracks.suleymaniye) || { text: "", notes: {} };
@@ -3012,7 +3545,6 @@
                 top.appendChild(tagsWrap);
                 card.appendChild(top);
 
-                // Arabic line (no <mark> injection so Arabic ligatures never break)
                 if (verse.arabic) {
                     const arDiv = document.createElement("div");
                     arDiv.className = "arabic-text";
@@ -3021,7 +3553,6 @@
                     card.appendChild(arDiv);
                 }
 
-                // Translation with fallback to Süleymaniye if custom track is empty
                 const primaryTrack = (verse.tracks && verse.tracks[matchedTrackId]) || { text: "", notes: {} };
                 const fallbackTrack = (verse.tracks && verse.tracks.suleymaniye) || { text: "", notes: {} };
                 const effectiveTrack = (matchedTrackId !== "suleymaniye" && !primaryTrack.text && fallbackTrack.text)
@@ -3036,7 +3567,6 @@
                     card.appendChild(trDiv);
                 }
 
-                // FULL Numbered Notes displayed directly inside Search Card
                 const notesMap = effectiveTrack.notes || {};
                 const noteKeys = Object.keys(notesMap).sort((a, b) => Number(a) - Number(b));
                 if (noteKeys.length > 0) {
@@ -3067,40 +3597,39 @@
             });
         }
 
-        /**
-         * ====================================================================
-         * 9. CUSTOM TRANSLATION & NOTES STUDIO + JSON IMPORT / EXPORT
-         * ====================================================================
-         */
         openStudioModal(surahId = this.state.surahId, verseNum = this.state.activeVerseNum) {
             this.dom.studioModal.classList.remove("hidden");
             this.dom.remoteJsonUrlInput.value = this.state.remoteJsonUrl || `./${this.getDefaultJsonFilename()}`;
             this.dom.studioSurahSelect.value = String(surahId);
             this.dom.studioTrackSelect.value = this.state.trackId;
-            this.populateStudioVerseSelect(surahId, verseNum);
+            this.syncStudioVerseInput(surahId, verseNum);
             this.loadVerseIntoStudioForm();
             this.refreshJsonPreview();
         }
 
-        populateStudioVerseSelect(surahId, selectedVerse = 1) {
-            const surah = this.db.surahs.find(s => s.id === surahId);
-            const sel = this.dom.studioVerseSelect;
-            while (sel.firstChild) sel.removeChild(sel.firstChild);
-            if (!surah) return;
+        syncStudioVerseInput(surahId, selectedVerse = 1) {
+            const maxVerses = this.getMaxVerseCountForSurah(surahId);
+            const clamped = Math.max(1, Math.min(maxVerses, parseInt(selectedVerse, 10) || 1));
+            if (this.dom.studioVerseInput) {
+                this.dom.studioVerseInput.max = String(maxVerses);
+                this.dom.studioVerseInput.value = String(clamped);
+            }
+        }
 
-            surah.verses.forEach(v => {
-                const opt = document.createElement("option");
-                opt.value = String(v.number);
-                opt.textContent = `Ayet ${v.number}`;
-                sel.appendChild(opt);
-            });
-            sel.value = String(selectedVerse);
+        updateStudioActiveBadge() {
+            const sId = parseInt(this.dom.studioSurahSelect.value, 10);
+            const vNum = Math.max(1, parseInt(this.dom.studioVerseInput.value, 10) || 1);
+            const surah = this.db.surahs.find(s => s.id === sId);
+            const sName = surah ? (this.state.lang === "tr" ? (surah.nameTr || surah.name) : surah.name) : `Surah ${sId}`;
+            this.dom.studioActiveRefBadge.textContent = `${sName} ${sId}:${vNum}`;
         }
 
         loadVerseIntoStudioForm() {
             const sId = parseInt(this.dom.studioSurahSelect.value, 10);
-            const vNum = parseInt(this.dom.studioVerseSelect.value, 10);
+            const vNum = Math.max(1, parseInt(this.dom.studioVerseInput.value, 10) || 1);
             const tId = this.dom.studioTrackSelect.value;
+
+            this.updateStudioActiveBadge();
 
             const surah = this.db.surahs.find(s => s.id === sId);
             const verse = surah && surah.verses.find(v => v.number === vNum);
@@ -3116,12 +3645,19 @@
 
         saveVerseFromStudioForm() {
             const sId = parseInt(this.dom.studioSurahSelect.value, 10);
-            const vNum = parseInt(this.dom.studioVerseSelect.value, 10);
+            const vNum = Math.max(1, parseInt(this.dom.studioVerseInput.value, 10) || 1);
             const tId = this.dom.studioTrackSelect.value;
 
             const surah = this.db.surahs.find(s => s.id === sId);
             const verse = surah && surah.verses.find(v => v.number === vNum);
-            if (!verse) return;
+            if (!verse) {
+                this.showToast(
+                    this.state.lang === "tr"
+                        ? `${sId}:${vNum} ayeti henüz şablonda yok. Önce 'Sure Şablonu Ekle' kullanın.`
+                        : `Verse ${sId}:${vNum} is not in the template yet. Click 'Add Surah Template' first.`
+                );
+                return;
+            }
 
             verse.tracks = verse.tracks || {};
             const parsedNotes = {};
@@ -3146,10 +3682,39 @@
 
             this.saveDbToStorage();
             this.refreshJsonPreview();
+            this.syncActiveVerseSelectors(sId, vNum);
             if (this.state.surahId === sId) {
                 this.renderSurah();
             }
-            this.showToast(`${sId}:${vNum} kaydedildi ve uygulandı.`);
+            this.showToast(
+                this.state.lang === "tr"
+                    ? `${sId}:${vNum} kaydedildi. İsterseniz şimdi 'JSON İndir' ile dışa aktarabilirsiniz.`
+                    : `Saved ${sId}:${vNum}. You can now click 'Download JSON' without closing.`
+            );
+        }
+
+        clearVerseFromStudioForm() {
+            const sId = parseInt(this.dom.studioSurahSelect.value, 10);
+            const vNum = Math.max(1, parseInt(this.dom.studioVerseInput.value, 10) || 1);
+            const tId = this.dom.studioTrackSelect.value;
+
+            const surah = this.db.surahs.find(s => s.id === sId);
+            const verse = surah && surah.verses.find(v => v.number === vNum);
+            if (!verse) return;
+
+            verse.tracks = verse.tracks || {};
+            verse.tracks[tId] = { text: "", notes: {} };
+            this.dom.studioTranslationInput.value = "";
+            this.dom.studioNotesInput.value = "";
+
+            this.saveDbToStorage();
+            this.refreshJsonPreview();
+            if (this.state.surahId === sId) {
+                this.renderSurah();
+            }
+            this.showToast(
+                this.state.lang === "tr" ? `${sId}:${vNum} düzeni temizlendi.` : `Cleared ${sId}:${vNum} edits.`
+            );
         }
 
         cloneSuleymaniyeToCustom() {
@@ -3169,14 +3734,103 @@
             this.loadVerseIntoStudioForm();
             this.refreshJsonPreview();
             this.renderSurah();
-            this.showToast(`${copiedCount} ayet 'Benim Mealim' katmanına kopyalandı.`);
+            this.showToast(
+                this.state.lang === "tr"
+                    ? `${copiedCount} ayet 'Benim Mealim' katmanına kopyalandı.`
+                    : `Copied ${copiedCount} verses to 'My Translation & Notes'.`
+            );
+        }
+
+        exportPersonalNotesJson() {
+            const notesBundle = {
+                lang: this.state.lang,
+                exportedAt: new Date().toISOString(),
+                customVerses: []
+            };
+
+            this.db.surahs.forEach(surah => {
+                surah.verses.forEach(verse => {
+                    const cTrack = verse.tracks && verse.tracks.custom;
+                    const hasNotes = cTrack && cTrack.notes && Object.keys(cTrack.notes).length > 0;
+                    if (cTrack && (cTrack.text || hasNotes)) {
+                        notesBundle.customVerses.push({
+                            surahId: surah.id,
+                            verseNumber: verse.number,
+                            text: cTrack.text || "",
+                            notes: cTrack.notes || {}
+                        });
+                    }
+                });
+            });
+
+            const filename = `my-quran-notes-${this.state.lang}.json`;
+            const blob = new Blob([JSON.stringify(notesBundle, null, 2)], { type: "application/json;charset=utf-8" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            this.showToast(
+                this.state.lang === "tr"
+                    ? `${filename} indirildi (${notesBundle.customVerses.length} ayet).`
+                    : `Exported ${filename} (${notesBundle.customVerses.length} verses).`
+            );
+        }
+
+        importPersonalNotesJson(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const payload = JSON.parse(String(e.target.result));
+                    if (!payload || !Array.isArray(payload.customVerses)) {
+                        this.showToast(
+                            this.state.lang === "tr"
+                                ? "Geçersiz kişisel not JSON formatı."
+                                : "Invalid personal notes JSON file."
+                        );
+                        return;
+                    }
+
+                    let merged = 0;
+                    payload.customVerses.forEach(item => {
+                        const surah = this.db.surahs.find(s => s.id === Number(item.surahId));
+                        const verse = surah && surah.verses.find(v => v.number === Number(item.verseNumber));
+                        if (verse) {
+                            verse.tracks = verse.tracks || {};
+                            verse.tracks.custom = {
+                                text: String(item.text || ""),
+                                notes: item.notes && typeof item.notes === "object" ? item.notes : {}
+                            };
+                            merged++;
+                        }
+                    });
+
+                    this.saveDbToStorage();
+                    this.loadVerseIntoStudioForm();
+                    this.refreshJsonPreview();
+                    this.renderSurah();
+                    this.showToast(
+                        this.state.lang === "tr"
+                            ? `${merged} ayetlik kişisel not içe aktarıldı.`
+                            : `Imported personal notes for ${merged} verses.`
+                    );
+                } catch (err) {
+                    this.showToast(
+                        this.state.lang === "tr" ? "Kişisel not dosyası okunamadı." : "Could not read personal notes file."
+                    );
+                }
+            };
+            reader.readAsText(file, "utf-8");
         }
 
         refreshJsonPreview() {
             if (!this.dom.jsonExportPreview) return;
             const preview = JSON.stringify(this.db, null, 2);
-            this.dom.jsonExportPreview.textContent = preview.length > 6000
-                ? preview.slice(0, 6000) + "\n... (Tamamı için 'JSON İndir' veya 'JSON Kopyala' kullanın)"
+            this.dom.jsonExportPreview.textContent = preview.length > 5000
+                ? preview.slice(0, 5000) + "\n... (" + (this.state.lang === "tr" ? "Tamamı için İndir veya Kopyala kullanın" : "Use Download or Copy for full JSON") + ")"
                 : preview;
         }
 
@@ -3192,7 +3846,11 @@
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
-            this.showToast(`${filename} indirildi. Git deponuza yükleyip Cloudflare Pages üzerinden yayınlayabilirsiniz.`);
+            this.showToast(
+                this.state.lang === "tr"
+                    ? `${filename} indirildi.`
+                    : `Downloaded ${filename}.`
+            );
         }
 
         importJsonFile(file) {
@@ -3201,31 +3859,35 @@
                 try {
                     const imported = JSON.parse(String(e.target.result));
                     if (!imported || !Array.isArray(imported.surahs)) {
-                        this.showToast("Geçersiz JSON formatı: 'surahs' dizisi bulunamadı.");
+                        this.showToast(
+                            this.state.lang === "tr" ? "Geçersiz JSON formatı." : "Invalid JSON format."
+                        );
                         return;
                     }
                     this.db = imported;
+                    this.normalizeDbSurahNames();
                     this.saveDbToStorage();
                     this.populateSurahDropdowns();
                     this.populateAll114CatalogSelect();
                     this.syncTranslationDropdown();
-                    this.populateStudioVerseSelect(this.state.surahId, 1);
+                    this.syncStudioVerseInput(this.state.surahId, 1);
                     this.loadVerseIntoStudioForm();
                     this.refreshJsonPreview();
                     this.renderSurah();
-                    this.showToast(`JSON başarıyla yüklendi (${this.db.surahs.length} sure).`);
+                    this.showToast(
+                        this.state.lang === "tr"
+                            ? `JSON yüklendi (${this.db.surahs.length} sure).`
+                            : `Loaded JSON (${this.db.surahs.length} Surahs).`
+                    );
                 } catch (err) {
-                    this.showToast("JSON ayrıştırma hatası: Dosya bozuk olabilir.");
+                    this.showToast(
+                        this.state.lang === "tr" ? "JSON ayrıştırma hatası." : "JSON parse error."
+                    );
                 }
             };
             reader.readAsText(file, "utf-8");
         }
 
-        /**
-         * ====================================================================
-         * 10. TOAST & INFO MODALS
-         * ====================================================================
-         */
         showToast(message, actionLabel = "", actionCallback = null) {
             this.dom.toastMessage.textContent = message;
             if (actionLabel && typeof actionCallback === "function") {
@@ -3251,25 +3913,38 @@
             while (body.firstChild) body.removeChild(body.firstChild);
 
             if (type === "guide") {
-                this.dom.infoModalTitle.textContent = "114 Sure & Git / Cloudflare Pages Rehberi";
-                const items = [
-                    "1. Dil Bazlı JSON Dosyaları: TR seçiliyken 'quran-data-tr.json', EN seçiliyken 'quran-data-en.json' dosyası otomatik yüklenir (yoksa 'quran-data.json' yedeğine geçer).",
-                    "2. Ayetler Arası Atıflar: Notlarınızın içine [Rum 30:30], [Rome 30:30], [İhlas 112:1] veya [30:30] yazdığınızda tıklanabilir atıf rozetleri oluşur ve üst kısımda Geri / İleri gezinme çubuğu açılır.",
-                    "3. Word / Metin Dönüştürücü: Süleymaniye Vakfı'ndan aldığınız metin dosyasını 'build_quran_json.py' betiği ile doğrudan quran-data-tr.json formatına dönüştürebilirsiniz.",
-                    "4. Cloudflare Pages Yayınlama: index.html ve quran-data-tr.json / quran-data-en.json dosyalarını Git deponuza gönderdiğinizde uygulama çevrimdışı PWA olarak çalışır ve her güncellemede yeni sürümü otomatik çeker."
-                ];
+                this.dom.infoModalTitle.textContent = this.state.lang === "tr"
+                    ? "114 Sure & Git / Cloudflare Pages Rehberi"
+                    : "114 Surahs & Git / Cloudflare Pages Guide";
+                const items = this.state.lang === "tr"
+                    ? [
+                        "1. Ayet Numarası Yazma: Ayet kutusuna istediğiniz numarayı (örneğin Bakara'da 286) doğrudan yazıp Enter'a basabilir veya alan değiştirebilirsiniz.",
+                        "2. Ayetler Arası Atıflar: Notlarınızın içine [Rum 30:30] veya [30:30] yazdığınızda tıklanabilir atıf rozetleri oluşur ve sure/ayet seçicileri hedef ayetle eşitlenir.",
+                        "3. Düzenleme & İndirme: 'Not / Meal Ekle' penceresinden ayeti kaydedip modalı kapatmadan güncel JSON'u indirebilir veya kişisel notlarınızı ayrı dosya olarak saklayabilirsiniz."
+                    ]
+                    : [
+                        "1. Typeable Verse Box: Type any verse number (for example 286 in Bakara) directly and press Enter or blur to jump.",
+                        "2. Cross-References: References such as [Rum 30:30] or [30:30] jump directly to the target verse and sync both Surah and Verse selectors.",
+                        "3. Edit & Export: Save verse edits in the modal and download the current JSON immediately without closing, or export personal notes separately."
+                    ];
                 items.forEach(txt => {
                     const p = document.createElement("p");
                     p.textContent = txt;
                     body.appendChild(p);
                 });
             } else {
-                this.dom.infoModalTitle.textContent = "Gizlilik & Çevrimdışı PWA Mimarisi";
-                const items = [
-                    "• Sıfır Harici CDN: Tüm stiller, yazı tipi yığınları ve çalışma mantığı tek HTML dosyası içindedir; internet bağlantısı olmadan da tam performansla çalışır.",
-                    "• İstemci Tarafı Depolama: Eklediğiniz özel mealler ve notlar tarayıcınızın LocalStorage alanında saklanır ve hiçbir sunucuya gönderilmez.",
-                    "• Güvenli DOM İşleme: Uygulama içerisinde güvensiz innerHTML veya eval çağrıları kullanılmaz."
-                ];
+                this.dom.infoModalTitle.textContent = this.state.lang === "tr"
+                    ? "Gizlilik & Çevrimdışı PWA Mimarisi"
+                    : "Privacy & Offline PWA Architecture";
+                const items = this.state.lang === "tr"
+                    ? [
+                        "• Çevrimdışı Hazır: Tüm stiller ve okuma motoru tek HTML dosyası içindedir.",
+                        "• Tarayıcı Depolaması: Özel notlarınız ve ayarlarınız cihazınızda LocalStorage üzerinde tutulur."
+                    ]
+                    : [
+                        "• Offline Ready: Styles and reader logic run directly inside a single HTML file.",
+                        "• Local Storage: Custom notes and preferences remain stored locally in your browser."
+                    ];
                 items.forEach(txt => {
                     const p = document.createElement("p");
                     p.textContent = txt;
@@ -3280,27 +3955,30 @@
             this.dom.infoModal.classList.remove("hidden");
         }
 
-        /**
-         * ====================================================================
-         * 11. EVENT LISTENERS & KEYBOARD SHORTCUTS
-         * ====================================================================
-         */
         bindEvents() {
             this.dom.surahSelect.addEventListener("change", () => {
-                this.state.surahId = parseInt(this.dom.surahSelect.value, 10);
-                this.state.activeVerseNum = 1;
+                const newSurahId = parseInt(this.dom.surahSelect.value, 10);
+                this.syncActiveVerseSelectors(newSurahId, 1, true);
                 this.renderSurah();
                 this.dom.versesViewport.scrollTo({ top: 0, behavior: "smooth" });
             });
 
-            const jumpHandler = () => {
-                const v = parseInt(this.dom.verseJumpInput.value, 10);
-                if (v >= 1) this.focusVerse(this.state.surahId, v, true);
+            const commitTypedVerse = () => {
+                const rawVal = parseInt(this.dom.ayahInput.value, 10);
+                if (!rawVal || rawVal < 1) return;
+                const maxVerses = this.getMaxVerseCountForSurah(this.state.surahId);
+                const targetVerse = Math.min(maxVerses, rawVal);
+                this.dom.ayahInput.value = String(targetVerse);
+                this.focusVerse(this.state.surahId, targetVerse, true);
             };
-            this.dom.btnJumpVerse.addEventListener("click", jumpHandler);
-            this.dom.verseJumpInput.addEventListener("keydown", (e) => {
-                if (e.key === "Enter") jumpHandler();
+
+            this.dom.ayahInput.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    commitTypedVerse();
+                }
             });
+            this.dom.ayahInput.addEventListener("change", commitTypedVerse);
 
             this.dom.translationSelect.addEventListener("change", () => {
                 this.state.trackId = this.dom.translationSelect.value;
@@ -3336,8 +4014,17 @@
             this.dom.btnNavBack.addEventListener("click", () => this.navigateHistory(-1));
             this.dom.btnNavForward.addEventListener("click", () => this.navigateHistory(1));
 
-            // Search Modal
             this.dom.btnOpenSearch.addEventListener("click", () => this.openSearchModal());
+            this.dom.btnToggleMobileMenu.addEventListener("click", () => {
+                const isCollapsed = this.dom.mobileCollapsibleBar.classList.toggle("collapsed");
+                this.dom.btnToggleMobileMenu.setAttribute("aria-expanded", String(!isCollapsed));
+                this.dom.uiMobileMenuToggle.textContent = isCollapsed ? "▼" : "▲";
+            });
+            this.dom.btnToggleFooter.addEventListener("click", () => {
+                const isCollapsed = this.dom.footerCollapsibleContent.classList.toggle("collapsed");
+                this.dom.btnToggleFooter.setAttribute("aria-expanded", String(!isCollapsed));
+                this.dom.uiFooterToggle.textContent = isCollapsed ? "▼" : "▲";
+            });
             this.dom.btnCloseSearch.addEventListener("click", () => this.dom.searchModal.classList.add("hidden"));
             this.dom.searchModal.addEventListener("click", (e) => {
                 if (e.target === this.dom.searchModal) this.dom.searchModal.classList.add("hidden");
@@ -3347,7 +4034,6 @@
                 chk.addEventListener("change", () => this.runSearch());
             });
 
-            // Studio Modal
             this.dom.btnOpenStudio.addEventListener("click", () => this.openStudioModal());
             this.dom.btnCloseStudio.addEventListener("click", () => this.dom.studioModal.classList.add("hidden"));
             this.dom.btnCloseStudioFooter.addEventListener("click", () => this.dom.studioModal.classList.add("hidden"));
@@ -3361,13 +4047,15 @@
             });
             this.dom.btnScaffoldAll114.addEventListener("click", () => this.scaffoldAll114Surahs());
             this.dom.btnCloneSuleymaniyeToCustom.addEventListener("click", () => this.cloneSuleymaniyeToCustom());
+            this.dom.btnClearVerseEdits.addEventListener("click", () => this.clearVerseFromStudioForm());
 
             this.dom.studioSurahSelect.addEventListener("change", () => {
                 const sId = parseInt(this.dom.studioSurahSelect.value, 10);
-                this.populateStudioVerseSelect(sId, 1);
+                this.syncStudioVerseInput(sId, 1);
                 this.loadVerseIntoStudioForm();
             });
-            this.dom.studioVerseSelect.addEventListener("change", () => this.loadVerseIntoStudioForm());
+            this.dom.studioVerseInput.addEventListener("input", () => this.loadVerseIntoStudioForm());
+            this.dom.studioVerseInput.addEventListener("change", () => this.loadVerseIntoStudioForm());
             this.dom.studioTrackSelect.addEventListener("change", () => this.loadVerseIntoStudioForm());
             this.dom.btnSaveCustomVerse.addEventListener("click", () => this.saveVerseFromStudioForm());
 
@@ -3376,45 +4064,66 @@
                 const url = this.dom.remoteJsonUrlInput.value.trim() || defaultFile;
                 this.state.remoteJsonUrl = url;
                 localStorage.setItem(`alkitab_remote_json_url_${this.state.lang}`, url);
-                const ok = await this.tryLoadExternalJson();
-                this.showToast(ok
-                    ? `Uzak JSON başarıyla bağlandı (${this.state.lang.toUpperCase()}): ${url}`
-                    : `Uzak JSON alınamadı (${url}). CORS veya dosya yolunu kontrol edin.`);
+                const ok = await this.tryLoadExternalJson(url);
+                this.showToast(
+                    ok
+                        ? (this.state.lang === "tr" ? `Bağlandı ve çekildi: ${url}` : `Linked & fetched: ${url}`)
+                        : (this.state.lang === "tr" ? `Kaynak çekilemedi: ${url}` : `Could not fetch: ${url}`)
+                );
             });
 
             this.dom.btnCopyJsonExport.addEventListener("click", () => {
                 this.copyStringToClipboard(JSON.stringify(this.db, null, 2));
-                this.showToast(`Tüm ${this.getDefaultJsonFilename(this.state.lang)} içeriği panoya kopyalandı.`);
+                this.showToast(
+                    this.state.lang === "tr"
+                        ? `${this.getDefaultJsonFilename(this.state.lang)} panoya kopyalandı.`
+                        : `Copied ${this.getDefaultJsonFilename(this.state.lang)} to clipboard.`
+                );
             });
             this.dom.btnDownloadJson.addEventListener("click", () => this.downloadJsonFile());
+            this.dom.btnExportMyNotes.addEventListener("click", () => this.exportPersonalNotesJson());
+            this.dom.fileImportMyNotes.addEventListener("change", (e) => {
+                if (e.target.files && e.target.files[0]) {
+                    this.importPersonalNotesJson(e.target.files[0]);
+                }
+            });
             this.dom.fileImportJson.addEventListener("change", (e) => {
                 if (e.target.files && e.target.files[0]) {
                     this.importJsonFile(e.target.files[0]);
                 }
             });
+
             this.dom.btnResetLocalOverrides.addEventListener("click", async () => {
                 localStorage.removeItem(this.getStorageOverrideKey(this.state.lang));
                 if (this.state.lang === "tr") {
                     localStorage.removeItem("alkitab_custom_overrides");
                 }
+                const defaultFile = `./${this.getDefaultJsonFilename(this.state.lang)}`;
+                this.state.remoteJsonUrl = defaultFile;
+                localStorage.setItem(`alkitab_remote_json_url_${this.state.lang}`, defaultFile);
+                if (this.dom.remoteJsonUrlInput) {
+                    this.dom.remoteJsonUrlInput.value = defaultFile;
+                }
                 this.db = JSON.parse(JSON.stringify(DEFAULT_QURAN_DB));
                 await this.tryLoadExternalJson();
                 this.populateSurahDropdowns();
-                this.populateStudioVerseSelect(this.state.surahId, 1);
+                this.syncStudioVerseInput(this.state.surahId, 1);
                 this.loadVerseIntoStudioForm();
                 this.refreshJsonPreview();
                 this.renderSurah();
-                this.showToast(`Yerel önbellek temizlendi ve ${this.getDefaultJsonFilename(this.state.lang)} ile eşitlendi.`);
+                this.showToast(
+                    this.state.lang === "tr"
+                        ? `Git JSON ile eşitlendi (${this.getDefaultJsonFilename(this.state.lang)}).`
+                        : `Synced with Git JSON (${this.getDefaultJsonFilename(this.state.lang)}).`
+                );
             });
 
-            // Info & Toast
             this.dom.btnOpenGuide.addEventListener("click", () => this.openInfoModal("guide"));
             this.dom.btnOpenPrivacy.addEventListener("click", () => this.openInfoModal("privacy"));
             this.dom.btnCloseInfo.addEventListener("click", () => this.dom.infoModal.classList.add("hidden"));
             this.dom.btnCloseInfoBtn.addEventListener("click", () => this.dom.infoModal.classList.add("hidden"));
             this.dom.toastCloseBtn.addEventListener("click", () => this.dom.toastBanner.classList.add("hidden"));
 
-            // Global Keyboard Shortcuts (Ctrl+K / Cmd+K & Escape)
             document.addEventListener("keydown", (e) => {
                 if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
                     e.preventDefault();
@@ -3428,47 +4137,37 @@
         }
     }
 
-    /**
-     * ========================================================================
-     * 12. OFFLINE PWA SERVICE WORKER REGISTRATION & APP BOOTSTRAP
-     * ========================================================================
-     */
     function registerInlineServiceWorker() {
         if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
-        const swCode = `
-            const CACHE_NAME = "alkitab-pwa-v1";
-            self.addEventListener("install", (e) => {
-                self.skipWaiting();
-            });
-            self.addEventListener("activate", (e) => {
-                e.waitUntil(self.clients.claim());
-            });
-            self.addEventListener("fetch", (e) => {
-                if (e.request.method !== "GET") return;
-                e.respondWith(
-                    fetch(e.request)
-                        .then((resp) => {
-                            const clone = resp.clone();
-                            caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone));
-                            return resp;
-                        })
-                        .catch(() => caches.match(e.request))
-                );
-            });
-        `;
+        const swLines = [
+            'const CACHE_NAME = "alkitab-pwa-v1";',
+            'self.addEventListener("install", function (e) { e.waitUntil(self.skipWaiting()); });',
+            'self.addEventListener("activate", function (e) { e.waitUntil(self.clients.claim()); });',
+            'self.addEventListener("fetch", function (e) {',
+            '  if (e.request.method !== "GET") return;',
+            '  e.respondWith(',
+            '    fetch(e.request).then(function (resp) {',
+            '      const clone = resp.clone();',
+            '      caches.open(CACHE_NAME).then(function (cache) { cache.put(e.request, clone); });',
+            '      return resp;',
+            '    }).catch(function () { return caches.match(e.request); })',
+            '  );',
+            '});'
+        ];
         try {
-            const blob = new Blob([swCode], { type: "application/javascript" });
+            const blob = new Blob([swLines.join("\n")], { type: "application/javascript" });
             const swUrl = URL.createObjectURL(blob);
-            navigator.serviceWorker.register(swUrl).catch(() => {});
+            navigator.serviceWorker.register(swUrl).catch(function () {});
         } catch (err) {
-            // Ignore in sandboxed iframe previews
+            // Ignored in sandboxed frames
         }
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
+    document.addEventListener("DOMContentLoaded", function () {
         window.quranApp = new QuranResearchApp();
         registerInlineServiceWorker();
     });
+})();
 </script>
 </body>
 </html>
