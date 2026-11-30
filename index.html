@@ -163,9 +163,11 @@
             align-items: stretch;
             justify-content: center;
             gap: 0.28rem;
-            margin-left: 0;
-            flex: 1 1 560px;
+            margin-left: auto;
+            flex: 1 1 auto;
             min-width: 0;
+            position: relative;
+            z-index: 35;
         }
 
         .header-line-top,
@@ -405,7 +407,38 @@
         }
 
         .mobile-collapsible-bar {
-            display: contents;
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.28rem;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .toolbar-right {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            gap: 0.28rem;
+            margin-left: auto;
+            flex: 0 1 auto;
+            justify-content: flex-end;
+            min-width: 0;
+            position: relative;
+            z-index: 36;
+        }
+
+        .segmented-group {
+            display: inline-flex;
+            align-items: center;
+            background-color: var(--bg-surface-alt);
+            border: 1px solid var(--border-color);
+            border-radius: 7px;
+            padding: 1.5px;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 37;
         }
 
         .toolbar-right {
@@ -2500,6 +2533,8 @@
 
         async applyLanguage(lang, reloadData = true) {
             const langChanged = this.state.lang !== lang;
+            const prevSurahId = this.state.surahId;
+            const prevVerseNum = this.state.activeVerseNum;
             this.state.lang = lang;
             localStorage.setItem("alkitab_lang", lang);
             document.documentElement.setAttribute("lang", lang);
@@ -2595,6 +2630,8 @@
             this.dom.btnCloseStudioFooter.textContent = t.btnClose;
 
             if (reloadData && langChanged) {
+                this.state.surahId = prevSurahId;
+                this.state.activeVerseNum = prevVerseNum;
                 this.db = JSON.parse(JSON.stringify(DEFAULT_QURAN_DB));
                 this.loadCustomOverridesFromStorage();
                 this.populateSurahDropdowns();
@@ -2602,11 +2639,13 @@
                 this.syncTranslationDropdown();
                 this.renderSurah();
                 await this.tryLoadExternalJson();
+                this.focusVerse(prevSurahId, prevVerseNum, false);
             } else {
                 this.populateSurahDropdowns();
                 this.populateAll114CatalogSelect();
                 this.syncTranslationDropdown();
                 this.renderSurah();
+                this.focusVerse(prevSurahId, prevVerseNum, false);
             }
         }
 
@@ -3848,8 +3887,17 @@
         }
 
         bindEvents() {
-            this.dom.surahSelect.addEventListener("change", () => {
-                const newSurahId = parseInt(this.dom.surahSelect.value, 10);
+            const getSelectedSurahId = () => {
+                const rawSelect = this.dom.surahSelect ? this.dom.surahSelect.value : "";
+                const parsedSelect = parseInt(rawSelect, 10);
+                if (!Number.isNaN(parsedSelect) && parsedSelect >= 1 && parsedSelect <= 114) {
+                    return parsedSelect;
+                }
+                return this.state.surahId || 1;
+            };
+
+            const syncSurahFilterState = () => {
+                const newSurahId = getSelectedSurahId();
                 this.state.surahId = newSurahId;
                 const maxVerses = this.getMaxVerseCountForSurah(newSurahId);
                 if (this.dom.ayahInput) {
@@ -3861,53 +3909,68 @@
                 if (this.dom.studioVerseInput) {
                     this.dom.studioVerseInput.max = String(maxVerses);
                 }
-            });
+                return newSurahId;
+            };
 
-            const commitTypedVerse = () => {
-                const selectedSurahId = parseInt(this.dom.surahSelect.value, 10) || this.state.surahId;
-                const rawVal = parseInt(this.dom.ayahInput.value, 10);
-                if (!rawVal || rawVal < 1) return;
+            this.dom.surahSelect.addEventListener("change", syncSurahFilterState);
+            this.dom.surahSelect.addEventListener("input", syncSurahFilterState);
+
+            const commitTypedVerse = (e) => {
+                if (e && typeof e.preventDefault === "function") {
+                    e.preventDefault();
+                }
+                const selectedSurahId = syncSurahFilterState();
+                const rawStr = this.dom.ayahInput ? String(this.dom.ayahInput.value || "").trim() : "";
+                const rawVal = parseInt(rawStr, 10);
                 const maxVerses = this.getMaxVerseCountForSurah(selectedSurahId);
-                const targetVerse = Math.min(maxVerses, rawVal);
-                this.dom.ayahInput.value = String(targetVerse);
+                const targetVerse = (!Number.isNaN(rawVal) && rawVal >= 1)
+                    ? Math.min(maxVerses, rawVal)
+                    : (this.state.activeVerseNum || 1);
+                if (this.dom.ayahInput) {
+                    this.dom.ayahInput.value = String(targetVerse);
+                }
+                this.state.surahId = selectedSurahId;
+                this.state.activeVerseNum = targetVerse;
+                this.renderSurah();
                 this.focusVerse(selectedSurahId, targetVerse, true);
             };
 
             this.dom.ayahInput.addEventListener("keydown", (e) => {
-                if (e.key === "Enter") {
-                    e.preventDefault();
-                    commitTypedVerse();
+                if (e.key === "Enter" || e.keyCode === 13) {
+                    commitTypedVerse(e);
                 }
             });
             this.dom.btnAyahGo.addEventListener("click", commitTypedVerse);
-
-            this.dom.translationSelect.addEventListener("change", () => {
-                this.state.trackId = this.dom.translationSelect.value;
-                localStorage.setItem("alkitab_track", this.state.trackId);
-                this.renderSurah();
-            });
-
-            this.dom.btnFontDec.addEventListener("click", () => this.applyFontScale(this.state.fontScale - 10));
-            this.dom.btnFontInc.addEventListener("click", () => this.applyFontScale(this.state.fontScale + 10));
+            this.dom.btnAyahGo.addEventListener("touchend", (e) => {
+                e.preventDefault();
+                commitTypedVerse(e);
+            }, { passive: false });
 
             document.querySelectorAll("[data-notes-h]").forEach(btn => {
-                btn.addEventListener("click", () => this.applyNotesHeightPreset(btn.getAttribute("data-notes-h")));
+                btn.addEventListener("click", () => {
+                    this.applyNotesHeightPreset(btn.getAttribute("data-notes-h"));
+                });
             });
 
             document.querySelectorAll("[data-lang-set]").forEach(btn => {
-                btn.addEventListener("click", () => this.applyLanguage(btn.getAttribute("data-lang-set"), true));
+                btn.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const nextLang = btn.getAttribute("data-lang-set");
+                    if (nextLang) {
+                        this.applyLanguage(nextLang, true);
+                    }
+                });
             });
 
             document.querySelectorAll("[data-theme-set]").forEach(btn => {
-                btn.addEventListener("click", () => this.applyTheme(btn.getAttribute("data-theme-set")));
-            });
-
-            document.querySelectorAll("#mobileTabGroup [data-tab]").forEach(btn => {
-                btn.addEventListener("click", () => {
-                    this.state.mobileTab = btn.getAttribute("data-tab");
-                    document.querySelectorAll("#mobileTabGroup .segmented-btn").forEach(b => b.classList.remove("active"));
-                    btn.classList.add("active");
-                    this.applyMobileColumnFilter();
+                btn.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const nextTheme = btn.getAttribute("data-theme-set");
+                    if (nextTheme) {
+                        this.applyTheme(nextTheme);
+                    }
                 });
             });
             window.addEventListener("resize", () => this.applyMobileColumnFilter());
