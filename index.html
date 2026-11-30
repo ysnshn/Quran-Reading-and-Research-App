@@ -327,6 +327,25 @@
             padding-right: 2px;
         }
 
+        .ayah-go-btn {
+            border: 1px solid var(--accent-border);
+            background-color: var(--accent-soft);
+            color: var(--accent-text);
+            border-radius: 5px;
+            padding: 0.14rem 0.34rem;
+            font-size: 0.68rem;
+            font-weight: 700;
+            cursor: pointer;
+            line-height: 1.1;
+            transition: all 0.15s ease;
+        }
+
+        .ayah-go-btn:hover {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
         .btn {
             display: inline-flex;
             align-items: center;
@@ -1253,6 +1272,10 @@
             .ayah-count-hint {
                 font-size: 0.58rem;
             }
+            .ayah-go-btn {
+                padding: 0.14rem 0.28rem;
+                font-size: 0.62rem;
+            }
             .btn {
                 padding: 0.22rem 0.34rem;
                 font-size: 0.66rem;
@@ -1292,86 +1315,6 @@
             .bismillah-header {
                 display: block;
                 justify-self: end;
-            }
-            .brand {
-                justify-content: flex-start;
-                gap: 0.3rem;
-                width: fit-content;
-            }
-            .brand-logo {
-                width: 26px;
-                height: 26px;
-                font-size: 0.88rem;
-            }
-            .brand-text h1 {
-                font-size: 0.82rem;
-            }
-            .brand-text span {
-                font-size: 0.56rem;
-            }
-            .header-menu-stack {
-                gap: 0.22rem;
-            }
-            .header-line-top,
-            .header-line-bottom {
-                gap: 0.2rem;
-            }
-            .filter-bar {
-                width: auto;
-                flex: 0 1 auto;
-                justify-content: flex-end;
-                gap: 0.2rem;
-            }
-            .mobile-menu-toggle {
-                display: none;
-            }
-            .mobile-collapsible-bar {
-                display: contents;
-            }
-            .surah-select, .translation-select {
-                min-width: 68px;
-                flex: 0 1 102px;
-                max-width: 112px;
-                font-size: 0.68rem;
-                padding: 0.22rem 0.3rem;
-            }
-            .ayah-jump-group {
-                padding: 1px 3px;
-                gap: 2px;
-            }
-            .ayah-jump-group label {
-                font-size: 0.62rem;
-            }
-            .ayah-type-input {
-                width: 34px;
-                font-size: 0.68rem;
-            }
-            .ayah-count-hint {
-                font-size: 0.58rem;
-            }
-            .btn {
-                padding: 0.22rem 0.32rem;
-                font-size: 0.66rem;
-                gap: 0.15rem;
-            }
-            .segmented-group {
-                padding: 1px;
-            }
-            .segmented-btn {
-                padding: 0.16rem 0.22rem;
-                font-size: 0.58rem;
-            }
-            .toolbar-right {
-                width: auto;
-                margin-left: 0;
-                justify-content: flex-end;
-                gap: 0.2rem;
-            }
-            .surah-banner-inner {
-                display: grid;
-                grid-template-columns: 1fr auto 1fr;
-                align-items: center;
-                justify-items: center;
             }
             .columns-header { display: none; }
             .verse-card { grid-template-columns: 1fr; gap: 0.75rem; }
@@ -1424,12 +1367,12 @@
                 justify-self: center;
             }
             .header-inner {
-                padding: 0.32rem 0.4rem;
-                gap: 0.22rem 0.28rem;
+                padding: 0.34rem 0.45rem;
+                gap: 0.25rem 0.35rem;
             }
             .brand {
                 justify-content: flex-start;
-                gap: 0.25rem;
+                gap: 0.28rem;
                 width: fit-content;
             }
             .brand-logo {
@@ -1439,161 +1382,108 @@
                 border-radius: 6px;
             }
             .brand-text h1 {
-                font-size: 0.76rem;
+                font-size: 0.78rem;
             }
             .brand-text span {
                 display: none;
             }
             .header-menu-stack {
                 flex: 1 1 200px;
+                gap: 0.2rem;
+            }
+            .header-line-top {
                 gap: 0.18rem;
             }
-            .header-line-top,
             .header-line-bottom {
-                gap: 0.16rem;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0.2rem;
             }
             .filter-bar {
-                width: auto;
+                width: 100%;
                 flex: 1 1 auto;
-                justify-content: flex-end;
-                gap: 0.16rem;
+                justify-content: space-between;
+                gap: 0.18rem;
             }
             .mobile-menu-toggle {
-                display: none;
+                display: inline-flex;
+                padding: 0.2rem 0.34rem;
+                font-size: 0.64rem;
             }
             .mobile-collapsible-bar {
-                display: contents;
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.2rem;
+                width: 100%;
             }
-            .surah-select, .translation-select {
-                min-width: 56px;
-                flex: 1 1 82px;
-                max-width: none;
-                font-size: 0.6rem;
-                padding: 0.18rem 0.22rem;
-            }
-            .ayah-jump-group {
-                padding: 0 2px;
-                gap: 1px;
-            }
-            .ayah-jump-group label {
+            .mobile-collapsible-bar.collapsed {
                 display: none;
             }
-            .ayah-type-input {
-                width: 26px;
+            .surah-select {
+                min-width: 68px;
+                flex: 1 1 105px;
+                max-width: none;
+                font-size: 0.68rem;
+                padding: 0.22rem 0.28rem;
+            }
+            .translation-select {
+                min-width: 76px;
+                flex: 1 1 120px;
+                max-width: none;
+                font-size: 0.68rem;
+                padding: 0.22rem 0.28rem;
+            }
+            .ayah-jump-group {
+                padding: 1px 3px;
+                gap: 2px;
+                flex: 0 0 auto;
+            }
+            .ayah-jump-group label {
+                display: inline;
                 font-size: 0.62rem;
-                padding: 0.14rem 0.08rem;
+            }
+            .ayah-type-input {
+                width: 34px;
+                font-size: 0.68rem;
+                padding: 0.16rem 0.1rem;
             }
             .ayah-count-hint {
-                font-size: 0.54rem;
+                font-size: 0.58rem;
                 padding-right: 1px;
             }
+            .ayah-go-btn {
+                padding: 0.16rem 0.3rem;
+                font-size: 0.64rem;
+            }
             .btn {
-                padding: 0.18rem 0.26rem;
-                font-size: 0.58rem;
-                border-radius: 5px;
+                padding: 0.22rem 0.36rem;
+                font-size: 0.66rem;
+                border-radius: 6px;
             }
             .btn-compact-label {
                 display: none;
             }
             .segmented-group {
                 padding: 1px;
-                border-radius: 5px;
+                border-radius: 6px;
                 flex: 1 1 auto;
+                justify-content: center;
             }
             .segmented-btn {
-                padding: 0.14rem 0.18rem;
-                font-size: 0.54rem;
-                border-radius: 4px;
+                padding: 0.18rem 0.24rem;
+                font-size: 0.62rem;
+                border-radius: 5px;
                 flex: 1 1 auto;
                 text-align: center;
             }
             .toolbar-right {
                 width: 100%;
                 margin-left: 0;
+                flex-wrap: wrap;
                 justify-content: space-between;
-                gap: 0.16rem;
-            }
-            .brand {
-                justify-content: flex-start;
-                gap: 0.22rem;
-                width: fit-content;
-            }
-            .brand-logo {
-                width: 22px;
-                height: 22px;
-                font-size: 0.78rem;
-                border-radius: 6px;
-            }
-            .brand-text h1 {
-                font-size: 0.72rem;
-            }
-            .brand-text span {
-                display: none;
-            }
-            .header-menu-stack {
-                gap: 0.18rem;
-            }
-            .header-line-top,
-            .header-line-bottom {
-                gap: 0.14rem;
-            }
-            .filter-bar {
-                width: auto;
-                flex: 0 1 auto;
-                justify-content: flex-end;
-                gap: 0.14rem;
-            }
-            .mobile-menu-toggle {
-                display: none;
-            }
-            .mobile-collapsible-bar {
-                display: contents;
-            }
-            .surah-select, .translation-select {
-                min-width: 54px;
-                flex: 0 1 78px;
-                max-width: 86px;
-                font-size: 0.6rem;
-                padding: 0.18rem 0.2rem;
-            }
-            .ayah-jump-group {
-                padding: 0 2px;
-                gap: 1px;
-            }
-            .ayah-jump-group label {
-                display: none;
-            }
-            .ayah-type-input {
-                width: 26px;
-                font-size: 0.62rem;
-                padding: 0.14rem 0.08rem;
-            }
-            .ayah-count-hint {
-                font-size: 0.52rem;
-                padding-right: 1px;
-            }
-            .btn {
-                padding: 0.18rem 0.24rem;
-                font-size: 0.58rem;
-                border-radius: 5px;
-            }
-            .btn-compact-label {
-                display: none;
-            }
-            .segmented-group {
-                padding: 1px;
-                border-radius: 5px;
-            }
-            .segmented-btn {
-                padding: 0.14rem 0.16rem;
-                font-size: 0.52rem;
-                border-radius: 4px;
-            }
-            .toolbar-right {
-                width: auto;
-                margin-left: 0;
-                justify-content: flex-end;
-                gap: 0.14rem;
+                gap: 0.2rem;
             }
             .footer-inner {
                 flex-direction: row;
@@ -1662,9 +1552,10 @@
                                 value="1"
                                 inputmode="numeric"
                                 aria-label="Type Verse Number"
-                                title="Ayet numarasını yazıp Enter'a basın (ör. 286)"
+                                title="Ayet numarasını yazıp Enter'a veya ok düğmesine basın (ör. 286)"
                             >
                             <span id="ayahMaxHint" class="ayah-count-hint">/7</span>
+                            <button type="button" id="btnAyahGo" class="ayah-go-btn" aria-label="Go to Verse" title="Seçili Ayete Git">→</button>
                         </div>
 
                         <button type="button" id="btnOpenSearch" class="btn btn-accent-soft" title="Kapsamlı Arama">
@@ -1678,7 +1569,10 @@
                             <span id="uiMobileMenuToggle">▲</span>
                         </button>
                     </div>
+                </div>
 
+                <!-- Line 2: Translation, Studio, Text Sizes, Card Sizes, Language Change, Theme -->
+                <div class="header-line-bottom">
                     <div id="mobileCollapsibleBar" class="mobile-collapsible-bar">
                         <select id="translationSelect" class="control-select translation-select" aria-label="Translation Source">
                             <option value="suleymaniye">Süleymaniye Vakfı Meali</option>
@@ -1689,41 +1583,38 @@
                             <span>✎</span>
                             <span id="uiBtnStudio" class="btn-compact-label">Not / Meal Ekle</span>
                         </button>
-                    </div>
-                </div>
 
-                <!-- Line 2: Text Sizes, Card Sizes, Language Change, Theme -->
-                <div class="header-line-bottom">
-                    <div class="toolbar-right">
-                        <div class="segmented-group" id="fontSizeGroup" title="Yazı Boyutu">
-                            <button type="button" id="btnFontDec" class="segmented-btn" title="Yazıyı Küçült">A-</button>
-                            <span id="fontSizeDisplay" class="segmented-btn" style="cursor:default;">100%</span>
-                            <button type="button" id="btnFontInc" class="segmented-btn" title="Yazıyı Büyüt">A+</button>
-                        </div>
+                        <div class="toolbar-right">
+                            <div class="segmented-group" id="fontSizeGroup" title="Yazı Boyutu">
+                                <button type="button" id="btnFontDec" class="segmented-btn" title="Yazıyı Küçült">A-</button>
+                                <span id="fontSizeDisplay" class="segmented-btn" style="cursor:default;">100%</span>
+                                <button type="button" id="btnFontInc" class="segmented-btn" title="Yazıyı Büyüt">A+</button>
+                            </div>
 
-                        <div class="segmented-group mobile-only" id="mobileTabGroup">
-                            <button type="button" data-tab="all" class="segmented-btn active" id="tabAll">Tümü</button>
-                            <button type="button" data-tab="arabic" class="segmented-btn" id="tabAr">Ar</button>
-                            <button type="button" data-tab="translation" class="segmented-btn" id="tabTr">Meal</button>
-                            <button type="button" data-tab="notes" class="segmented-btn" id="tabNote">Not</button>
-                        </div>
+                            <div class="segmented-group mobile-only" id="mobileTabGroup">
+                                <button type="button" data-tab="all" class="segmented-btn active" id="tabAll">Tümü</button>
+                                <button type="button" data-tab="arabic" class="segmented-btn" id="tabAr">Ar</button>
+                                <button type="button" data-tab="translation" class="segmented-btn" id="tabTr">Meal</button>
+                                <button type="button" data-tab="notes" class="segmented-btn" id="tabNote">Not</button>
+                            </div>
 
-                        <div class="segmented-group hide-mobile" id="notesHeightGroup" title="Bölüm Kutusu Yüksekliği (Arapça, Meal ve Notlar — sağ alt köşeden de sürüklenebilir)">
-                            <button type="button" data-notes-h="160px" class="segmented-btn" id="nhCompact">Boy:S</button>
-                            <button type="button" data-notes-h="220px" class="segmented-btn active" id="nhStandard">Boy:M</button>
-                            <button type="button" data-notes-h="380px" class="segmented-btn" id="nhTall">Boy:L</button>
-                            <button type="button" data-notes-h="full" class="segmented-btn" id="nhFull">Tam</button>
-                        </div>
+                            <div class="segmented-group hide-mobile" id="notesHeightGroup" title="Bölüm Kutusu Yüksekliği (Arapça, Meal ve Notlar — sağ alt köşeden de sürüklenebilir)">
+                                <button type="button" data-notes-h="160px" class="segmented-btn" id="nhCompact">Boy:S</button>
+                                <button type="button" data-notes-h="220px" class="segmented-btn active" id="nhStandard">Boy:M</button>
+                                <button type="button" data-notes-h="380px" class="segmented-btn" id="nhTall">Boy:L</button>
+                                <button type="button" data-notes-h="full" class="segmented-btn" id="nhFull">Tam</button>
+                            </div>
 
-                        <div class="segmented-group" id="langGroup" title="Dil Değiştir / Switch Language">
-                            <button type="button" data-lang-set="tr" class="segmented-btn active">TR</button>
-                            <button type="button" data-lang-set="en" class="segmented-btn">EN</button>
-                        </div>
+                            <div class="segmented-group" id="langGroup" title="Dil Değiştir / Switch Language">
+                                <button type="button" data-lang-set="tr" class="segmented-btn active">TR</button>
+                                <button type="button" data-lang-set="en" class="segmented-btn">EN</button>
+                            </div>
 
-                        <div class="segmented-group" id="themeGroup" title="Görünüm Teması">
-                            <button type="button" data-theme-set="light" class="segmented-btn" id="btnThemeLight" title="Açık Tema">☀</button>
-                            <button type="button" data-theme-set="sepia" class="segmented-btn" id="btnThemeSepia" title="Sepya Tema">📖</button>
-                            <button type="button" data-theme-set="dark" class="segmented-btn" id="btnThemeDark" title="Koyu Tema">🌙</button>
+                            <div class="segmented-group" id="themeGroup" title="Görünüm Teması">
+                                <button type="button" data-theme-set="light" class="segmented-btn" id="btnThemeLight" title="Açık Tema">☀</button>
+                                <button type="button" data-theme-set="sepia" class="segmented-btn" id="btnThemeSepia" title="Sepya Tema">📖</button>
+                                <button type="button" data-theme-set="dark" class="segmented-btn" id="btnThemeDark" title="Koyu Tema">🌙</button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -2431,6 +2322,7 @@
                 surahSelect: document.getElementById("surahSelect"),
                 ayahInput: document.getElementById("ayahInput"),
                 ayahMaxHint: document.getElementById("ayahMaxHint"),
+                btnAyahGo: document.getElementById("btnAyahGo"),
                 btnToggleMobileMenu: document.getElementById("btnToggleMobileMenu"),
                 uiMobileMenuToggle: document.getElementById("uiMobileMenuToggle"),
                 mobileCollapsibleBar: document.getElementById("mobileCollapsibleBar"),
@@ -3958,18 +3850,27 @@
         bindEvents() {
             this.dom.surahSelect.addEventListener("change", () => {
                 const newSurahId = parseInt(this.dom.surahSelect.value, 10);
-                this.syncActiveVerseSelectors(newSurahId, 1, true);
-                this.renderSurah();
-                this.dom.versesViewport.scrollTo({ top: 0, behavior: "smooth" });
+                this.state.surahId = newSurahId;
+                const maxVerses = this.getMaxVerseCountForSurah(newSurahId);
+                if (this.dom.ayahInput) {
+                    this.dom.ayahInput.max = String(maxVerses);
+                }
+                if (this.dom.ayahMaxHint) {
+                    this.dom.ayahMaxHint.textContent = `/${maxVerses}`;
+                }
+                if (this.dom.studioVerseInput) {
+                    this.dom.studioVerseInput.max = String(maxVerses);
+                }
             });
 
             const commitTypedVerse = () => {
+                const selectedSurahId = parseInt(this.dom.surahSelect.value, 10) || this.state.surahId;
                 const rawVal = parseInt(this.dom.ayahInput.value, 10);
                 if (!rawVal || rawVal < 1) return;
-                const maxVerses = this.getMaxVerseCountForSurah(this.state.surahId);
+                const maxVerses = this.getMaxVerseCountForSurah(selectedSurahId);
                 const targetVerse = Math.min(maxVerses, rawVal);
                 this.dom.ayahInput.value = String(targetVerse);
-                this.focusVerse(this.state.surahId, targetVerse, true);
+                this.focusVerse(selectedSurahId, targetVerse, true);
             };
 
             this.dom.ayahInput.addEventListener("keydown", (e) => {
@@ -3978,7 +3879,7 @@
                     commitTypedVerse();
                 }
             });
-            this.dom.ayahInput.addEventListener("change", commitTypedVerse);
+            this.dom.btnAyahGo.addEventListener("click", commitTypedVerse);
 
             this.dom.translationSelect.addEventListener("change", () => {
                 this.state.trackId = this.dom.translationSelect.value;
