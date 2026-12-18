@@ -2556,12 +2556,15 @@
                 this.logDiagnostic(`ℹ ./translations-manifest.json not found (${manifestRes.error || "optional"})`);
             }
 
-            // 2. If no manifest is present, check standard folder JSON files (single translation per file)
+            // 2. Check standard folder JSON files (never touches or deletes other index/HTML files)
             if (!usedManifest) {
                 [
                     "./suleymaniye.json",
                     "./suleymaniye-en.json",
-                    "./my-translation.json"
+                    "./my-translation.json",
+                    "./quran-data-tr.json",
+                    "./quran-data-en.json",
+                    "./quran-data.json"
                 ].forEach(f => candidateFiles.add(f));
             }
 
@@ -2706,22 +2709,22 @@
             const meta = this.db.translationsMeta || {};
             const isEn = this.state.lang === "en";
 
-            // Keep the translation list focused on a single active meal for now
+            // Include all loaded translation tracks without hiding or deleting other files/entries
             const availableIds = Object.keys(meta);
-            const activeId = (this.state.trackId && (!availableIds.length || availableIds.includes(this.state.trackId)))
-                ? this.state.trackId
-                : (availableIds[0] || "suleymaniye");
-            const singleIds = [activeId];
+            if (!availableIds.includes("suleymaniye")) availableIds.unshift("suleymaniye");
+            if (!availableIds.includes("custom")) availableIds.push("custom");
 
-            this.state.trackId = activeId;
-            if (!this.state.studioTrackId || (availableIds.length > 0 && !availableIds.includes(this.state.studioTrackId))) {
-                this.state.studioTrackId = activeId;
+            if (!availableIds.includes(this.state.trackId)) {
+                this.state.trackId = availableIds[0] || "suleymaniye";
+            }
+            if (!availableIds.includes(this.state.studioTrackId)) {
+                this.state.studioTrackId = this.state.trackId;
             }
 
             const fillOptions = (sel, selectedValue) => {
                 if (!sel) return;
                 sel.textContent = "";
-                singleIds.forEach(tId => {
+                availableIds.forEach(tId => {
                     const entry = meta[tId] || {};
                     const label = (isEn ? (entry.labelEn || entry.labelTr) : (entry.labelTr || entry.labelEn))
                         || (tId === "custom"
